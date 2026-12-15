@@ -1,0 +1,141 @@
+# Country Succession Graph
+
+An interactive 3D visualization of how states, empires and kingdoms succeeded one
+another, built from English Wikipedia's *predecessor / successor* infobox fields.
+Polities spiral up a **time helix** (height = year of founding), colored by region
+and sized by number of successions. Lines run from a state to its successors, so a
+break-up fans outward and a unification converges. Click any polity to trace what
+it came from (amber) and what it became (cyan).
+
+The graph is defined **backwards from the present**: it starts from the 197 states
+that exist today and walks up the succession chains, so everything in it is an
+ancestor of somewhere that still exists. The **Back** slider caps how many
+generations of succession to show — 0 is the present day alone, 2 gets you the
+1,454 polities within two successions of it, and the full range reaches 21.
+
+Unlike a language, a polity occupies a **span** of time rather than an instant, so
+`?shape=ribbon` redraws every node as a ribbon running from its founding year to
+its dissolution — see [Layout](#layout).
+
+**Live:** <https://taka-hira.dev/country-graph/>
+
+![Time helix of country succession — 3,637 polities as glowing coloured spheres spiralling up a dark 3D chart, with year labels from 3000 BC to the present down the left edge](assets/screenshot.png)
+
+## About
+
+- **3,637 polities, 7,193 succession edges**, spanning 3400 BC to the present.
+- 197 of them exist today; the rest are their ancestors, up to 21 generations back.
+  The largest hubs are the Ottoman Empire, the Kingdom of Prussia, the Russian
+  Empire, the Mughal Empire and the Qing dynasty.
+- Dependency-free and fully self-contained: vanilla JavaScript + Canvas 2D. No
+  build step, no libraries, no external requests — fonts are bundled, so it also
+  works offline.
+- Run locally: clone and open `index.html` — no server, no build required.
+
+## Controls
+
+- Drag / one finger — rotate & tilt
+- Two-finger scroll — pan
+- Mouse wheel / pinch — zoom
+- Click a polity — select, trace its succession, open the detail card (Esc or
+  click empty space to deselect and restore the previous view)
+- Dock (above the legend) — flip time axis · auto-rotate · time drift ·
+  center-on-click · help (?)
+- Search (top right) — jump to a country (arrow keys + Enter work too)
+- Back slider — how many generations of succession to show, counting back from today
+- Legend chips — filter by region
+
+## Layout
+
+Height is the year. The vertical axis is deliberately **non-linear**: in linear
+time, half the axis would go to the years before 500 BC (4% of the polities) and
+2% of it to 1900–2026 (22% of them). A monotonic exponent bends the axis toward
+the crowded modern end, cutting the density spread between the emptiest and
+busiest era from roughly 110× to 9×. Ordering and the year grid stay honest —
+only the spacing bends.
+
+Two independent choices ship, switchable from the query string.
+
+**`?shape=`** — what a polity is:
+
+| | `sphere` (default) | `ribbon` |
+| --- | --- | --- |
+| A polity is | one sphere at its founding year | a ribbon from founding to dissolution |
+| Reads well for | who existed when, and which states are hubs | how long each state lasted |
+| Cost | the lifespan is in the card, not the shape | at this many spans the ribbons overlap heavily |
+| Measured | 52 fps | 44 fps |
+
+**`?turns=`** — what the angle means:
+
+| | `5` (default) | `0` |
+| --- | --- | --- |
+| Angle means | time — the helix from [pl-graph](https://taka-hira.dev/pl-graph/) | region — seven sectors of a cylinder |
+| Reads well for | the sweep of the whole timeline | regional density, side by side |
+| Measured (ribbon) | 44 fps | 60 fps |
+
+The combinations are independent, so `?shape=ribbon&turns=0` gives lifespans as
+vertical rods grouped into regional bands
+([spiral](assets/layout-helix.png) · [cylinder](assets/layout-cylinder.png)).
+
+## Data notes
+
+- Node set: English Wikipedia articles transcluding `{{Infobox country}}` **and**
+  its `/formernext` block (i.e. those declaring predecessors or successors), plus
+  every present-day sovereign state, then pruned to what is reachable by walking
+  predecessors back from those states. Note that `{{Infobox former country}}` is a
+  *redirect* to `{{Infobox country}}` — reading only the pages that spell the
+  redirect out yields 1,153 articles instead of 4,147, silently dropping the
+  Achaemenid Empire, the Qing dynasty and 3,000 more.
+- **Why reachability rather than notability:** filtering on fame is heavily
+  region-biased. A 20-language-edition cut keeps 47% of Europe but 30% of South
+  Asia, and it keeps three Carpathian micro-republics of 1918 (15–22 editions
+  each) while dropping South Africa 1961–1984 (0 editions). Ancestry of a
+  present-day state is a property of the data, not of who wrote about it.
+- 689 polities are dropped for having no path to the present. Most are genuinely
+  disconnected, but some are casualties of a broken chain: Ancient Egypt's
+  successor is `Roman Egypt`, which carries no `{{Infobox country}}`, so nothing
+  links it to modern Egypt. Relaying through such non-country articles was
+  measured (against the 671 dropped at the time) and recovered only 108 of them,
+  so it is not done.
+- **Years:** 90% of nodes take both dates from the infobox. The rest fall back to
+  Wikidata (P571/P576), to "still extant", or to an adjacent polity's date; the
+  detail card states which. Every extracted year was machine-checked against its
+  source field — 7,850 of 7,850 derivable, 0 invented. Cross-checked against
+  Wikidata independently: 84.2% exact/near agreement on start years and 86.6% on
+  end years, the remainder being genuine Wikipedia↔Wikidata disagreements about
+  the history rather than parsing errors.
+- **Edges:** 6,746 from Wikipedia infoboxes plus 447 that only Wikidata carries.
+  The infobox is by far the richer source (6,050 edges Wikidata lacks), but it is
+  thin on modern break-ups — the Soviet Union's infobox names two successors where
+  Wikidata's P1366 names all fifteen republics. Wikidata-only edges are flagged in
+  `data.js`.
+- **Regions** come from coordinates (Wikidata P625, the article, or the capital
+  city), falling back to continent, modern country, and finally propagation along
+  the succession graph; 99.4% of nodes are placed. The coordinate classifier was
+  validated against Wikidata's continent property: 99.3% agreement on the 877
+  checkable nodes.
+- Seven regions, not ten, because ten categorical colors cannot be told apart:
+  the best achievable 10-slot palette scores CVD ΔE 6.7 / normal-vision 12.4
+  against floors of 8 / 15, and even 8 slots miss. Seven clears both (8.9 / 16.2).
+- Succession is Wikipedia's and Wikidata's self-reported data, rendered as-is.
+  44 records give an end before their start and are drawn as points; 6 more had a
+  missing BC marker (Old Chosŏn reads "2333" with no era beside "108 BCE") and
+  were repaired.
+- 94 polities carry no usable date from any source and are not shown.
+- Eighteen present-day countries — Germany, Greece, Portugal, Switzerland,
+  Australia among them — appear only because Wikidata records their predecessors.
+  Their succession chains end at a `History of …` article on Wikipedia, so the
+  infoboxes alone leave them out of the graph entirely.
+- `data.js` is a prebuilt artifact — the extraction pipeline is not included in
+  this repository.
+
+## Credits
+
+- Built on the presentation approach of
+  **[pl-graph](https://github.com/takahira/pl-graph)** — a dependency-free,
+  rotating Canvas 2D time helix — which in turn was inspired by Marble's
+  learning-topic graph ([withmarbleapp/os-taxonomy](https://github.com/withmarbleapp/os-taxonomy)).
+- Country data derived from **Wikipedia** and **Wikidata** (CC BY-SA 4.0 / CC0).
+- Fonts **Orbitron** and **Space Grotesk** (SIL Open Font License — full license
+  texts in [fonts/](fonts/)), bundled as woff2.
+- Code licensed under the **MIT License** (see [LICENSE](LICENSE)).
