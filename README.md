@@ -4,9 +4,9 @@ An interactive 3D visualization of how states, empires and kingdoms succeeded on
 another, built from English Wikipedia's *predecessor / successor* infobox fields.
 Polities spiral up a **time helix** (height = year of founding), colored by region
 and sized by number of successions. Lines run from a state to its successors, so a
-break-up fans outward and a unification converges. Click any polity to open
-its lineage: what it came from on the left, what it became on the right, up to three
-generations each way.
+break-up fans outward and a unification converges. Click any polity to see
+what it came from and what it became in a card beside the helix; from there, *Show
+lineage* lays out up to three generations each way.
 
 The graph is defined **backwards from the present**: it starts from the 197 states
 that exist today and walks up the succession chains, so everything in it is an
@@ -38,9 +38,10 @@ its dissolution — see [Layout](#layout).
 - Drag / one finger — rotate & tilt
 - Two-finger scroll — pan
 - Mouse wheel / pinch — zoom
-- Click a polity — open its lineage (Esc or Close returns to the helix as you left it)
-- In the lineage — choose 1–3 generations, point at a polity to trace its route, click to
-  move to it, or use *Show in helix* to see the selection in 3D with a detail card
+- Click a polity — trace its succession and open its detail card (Esc or a click on empty
+  space returns to the view as you left it)
+- *Show lineage* in the card — choose 1–3 generations, point at a polity to trace its route,
+  click to move to it (Esc or Close returns to the helix and the card)
 - Dock (above the legend) — flip time axis · auto-rotate · time drift ·
   center-on-click · help (?)
 - Search (top right) — jump to a country (arrow keys + Enter work too)
