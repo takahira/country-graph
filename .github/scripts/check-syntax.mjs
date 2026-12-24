@@ -94,7 +94,6 @@ if (missingAssets.length) {
   process.exit(1);
 }
 
-
 let checked = 0;
 let failed = 0;
 let modules = 0;

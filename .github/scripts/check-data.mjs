@@ -1,6 +1,7 @@
 // Sanity-check the prebuilt data.js artifact: shape, counts, edge indices, and
 // that no raw wikitext markup leaked into display strings.
 import { readFileSync } from 'node:fs';
+import { mismatches } from './count-claims.mjs';
 
 const src = readFileSync('data.js', 'utf8');
 const sandbox = {};
@@ -36,9 +37,9 @@ if (!G.nodes.every((n) => Number.isInteger(n.g) && (n.g === -1 || (n.g >= 0 && n
 if (!G.nodes.every((n) => Number.isInteger(n.d) && n.d >= 0)) fail('node missing a generation depth');
 const present = G.nodes.filter((n) => n.d === 0);
 if (present.length < 190) fail('only ' + present.length + ' present-day states');
-// data.js はこのリポ外で年単位に再生成されるスナップショット（現行は全 generation-0 が b=2026）。
-// 実行時の西暦から導くと、データを更新しない限りいつか必ず CI が落ちる（-2 では 2029 年に全 push が
-// 失敗する）ため、スナップショットの年を定数で持つ。data.js を再生成したらここも上げること。
+// data.js is a snapshot regenerated outside this repo; every generation-0 state in it ends in
+// the year it was built. Deriving that year from the clock would make CI fail one day with no
+// change to the data, so it is pinned here. Raise it whenever data.js is regenerated.
 const SNAPSHOT_YEAR = 2026;
 if (!present.every((n) => n.b >= SNAPSHOT_YEAR)) fail('a generation-0 state ends before ' + SNAPSHOT_YEAR);
 const nearer = new Set();
@@ -111,5 +112,21 @@ for (const [article, min] of MIN_SUCCESSORS) {
 }
 
 const wikidataOnly = G.edges.filter((e) => e[2] === 1).length;
+let stale;
+try {
+  stale = mismatches('.', {
+    nodes: G.nodes.length,
+    edges: G.edges.length,
+    wikidataEdges: wikidataOnly,
+    infoboxEdges: G.edges.length - wikidataOnly,
+    present: present.length,
+    withinTwo: G.nodes.filter((n) => n.d <= 2).length,
+    generations: G.nodes.reduce((max, n) => Math.max(max, n.d), 0),
+  });
+} catch (err) {
+  fail('count claim not found: ' + err.message);
+}
+if (stale.length) fail('README/meta counts out of sync with data.js:\n  ' + stale.join('\n  '));
+
 console.log(`data OK: ${G.nodes.length} nodes / ${G.edges.length} edges `
   + `(${wikidataOnly} Wikidata-only) / ${G.buckets.length} regions`);

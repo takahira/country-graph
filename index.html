@@ -103,12 +103,16 @@
   #search-results div:hover, #search-results div.active { background: rgba(125, 165, 255, 0.15); }
   #search-results span { color: var(--text-dim); font-size: 0.72rem; margin-left: 6px; }
 
+  /* --dock-bottom is measured from the collapsed "All polities" bar at runtime
+     (see syncDockOffset). #all-langs is also z-index 6 and comes later in the
+     DOM, so it painted over the legend chips and swallowed clicks aimed at the
+     lower half of one. Raising the dock's z-index would only hide the overlap;
+     the chips need to sit clear of the bar instead. The fallback keeps the
+     layout sane before the first measurement. */
   #dock {
-    /* Clears the fixed "All polities" bar rather than layering over it. The
-       offset is measured at runtime because the bar's height depends on the
-       font and on how the label wraps; the fallback covers first paint. */
-    position: fixed; left: 14px; z-index: 6;
-    bottom: calc(var(--dock-bottom, 60px) + env(safe-area-inset-bottom));
+    position: fixed; left: 14px;
+    bottom: calc(var(--dock-bottom, 52px) + 14px + env(safe-area-inset-bottom));
+    z-index: 6;
     display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
   }
   #controls { display: flex; gap: 8px; }
@@ -250,6 +254,7 @@
     margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--panel-border);
     font-size: 0.74rem; color: var(--text-dim); line-height: 1.6;
   }
+  #help-foot a { color: var(--accent-down); }
   #help-close {
     position: absolute; top: 12px; right: 12px;
     width: 28px; height: 28px; border-radius: 50%;
@@ -270,7 +275,7 @@
     #search-wrap { top: 12px; right: 12px; width: 145px; }
     #search { padding: 6px 10px; font-size: 0.8rem; }
     #card { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
-    #dock { left: 10px; right: 10px; bottom: calc(var(--dock-bottom, 56px) + env(safe-area-inset-bottom)); }
+    #dock { left: 10px; right: 10px; bottom: calc(var(--dock-bottom, 52px) + 10px + env(safe-area-inset-bottom)); }
     /* One swipeable row: the colour key first, then the toggles; help stays pinned at the right */
     #dock { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     #dock::-webkit-scrollbar { display: none; }
@@ -406,7 +411,7 @@
       <li><span class="k">+ / − / Home</span><span class="d">Zoom in · zoom out · reset the view</span></li>
       <li><span class="k">&ldquo;All polities&rdquo; (bottom)</span><span class="d">Every polity as a keyboard-reachable list, oldest first</span></li>
     </ul>
-    <p id="help-foot">Height = year of founding · size = number of successions · color = region · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view drifts down the timeline and lights up one influential polity at a time.<br>Data: Wikipedia (CC BY-SA 4.0) &amp; Wikidata (CC0)</p>
+    <p id="help-foot">Height = year of founding · size = number of successions · color = region · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view drifts down the timeline and lights up one influential polity at a time.<br>Data: adapted from the <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">English Wikipedia</a> (extracted, normalized and classified) and <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> (CC0), licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
   </div>
 </div>
 
@@ -613,6 +618,7 @@
   // pl-graph opened slightly zoomed in on 349 nodes; at 3,637 the same framing
   // lands inside the crowd with no sense of the whole. Open on the full shape.
   const HOME_ZOOM = 0.62;
+  const ZOOM_MIN = 0.6, ZOOM_MAX = 3.5;
   let yaw = 0.6, pitch = 0.2, zoom = HOME_ZOOM, panX = 0, panY = 0;
   let tYaw = yaw, tPitch = pitch, tZoom = zoom, tPanX = 0, tPanY = 0;
   let driftY = 0;   // idle vertical drift along the time axis (one-way descent, loops at the end)
@@ -1212,8 +1218,8 @@
       case 'ArrowRight': e.shiftKey ? (tPanX -= KEY_PAN) : (tYaw += KEY_ROT); break;
       case 'ArrowUp':    e.shiftKey ? (tPanY += KEY_PAN) : (tPitch = Math.max(-1.2, tPitch - KEY_ROT)); break;
       case 'ArrowDown':  e.shiftKey ? (tPanY -= KEY_PAN) : (tPitch = Math.min(1.2, tPitch + KEY_ROT)); break;
-      case '+': case '=': tZoom = Math.min(3.5, tZoom * KEY_ZOOM); break;
-      case '-': case '_': tZoom = Math.max(0.5, tZoom / KEY_ZOOM); break;
+      case '+': case '=': tZoom = Math.min(ZOOM_MAX, tZoom * KEY_ZOOM); break;
+      case '-': case '_': tZoom = Math.max(ZOOM_MIN, tZoom / KEY_ZOOM); break;
       case 'Home': tYaw = 0.6; tPitch = 0.2; tZoom = HOME_ZOOM; tPanX = 0; tPanY = 0; break;
       default: handled = false;
     }
@@ -1256,11 +1262,31 @@
     }
     allWrap.appendChild(frag);
   }
+  // Keep the legend chips clear of the fixed "All polities" bar. Measure the
+  // COLLAPSED bar (the toggle button), never the expanded panel: the panel is up
+  // to 45vh and pushing the dock that far would be worse than the overlap it
+  // fixes -- and an expanded panel is a deliberate action the reader can undo,
+  // unlike the bar, which is always there.
+  function syncDockOffset() {
+    const h = allToggle.getBoundingClientRect().height;
+    if (h > 0) document.documentElement.style.setProperty('--dock-bottom', h + 'px');
+  }
+  syncDockOffset();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(syncDockOffset).observe(allToggle);
+  } else {
+    addEventListener('resize', syncDockOffset);
+  }
+
   allToggle.addEventListener('click', () => {
     const open = allToggle.getAttribute('aria-expanded') === 'true';
     if (!open) buildAllLangs();
     allToggle.setAttribute('aria-expanded', String(!open));
     allWrap.hidden = open;
+    // Collapsing returns focus-order and pointer targets to the bar; the offset
+    // is measured off the toggle so it does not change, but re-run it in case
+    // the button reflowed (a longer count label wrapping at a narrow width).
+    syncDockOffset();
   });
 
   // ---- Pointer interaction ----
@@ -1287,7 +1313,7 @@
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       if (pinchDist > 0) {
-        const z = Math.max(0.6, Math.min(3.5, tZoom * (d / pinchDist)));
+        const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, tZoom * (d / pinchDist)));
         const k = z / tZoom;
         tPanX += (mx - W / 2 - tPanX) * (1 - k) + (mx - pinchX);
         tPanY += (my - Ht / 2 - tPanY) * (1 - k) + (my - pinchY);
@@ -1309,7 +1335,7 @@
         const n = G.nodes[hover];
         tooltip.textContent = '';
         tooltip.appendChild(document.createTextNode(n.t));
-        const sp = document.createElement('span'); sp.textContent = n.a ?? ''; tooltip.appendChild(sp);
+        const sp = document.createElement('span'); sp.textContent = n.a == null ? '' : yearText(n.a); tooltip.appendChild(sp);
         if (n.d) { const ds = document.createElement('span'); ds.textContent = `${n.d} gen`; tooltip.appendChild(ds); }
         tooltip.style.display = 'block';
         tooltip.style.left = Math.min(e.clientX + 14, W - 230) + 'px';
@@ -1351,7 +1377,7 @@
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Ht : 1;
     if (e.ctrlKey || isMouseWheel(e)) {
       const dy = Math.max(-320, Math.min(320, e.deltaY * unit));
-      const z = Math.max(0.6, Math.min(3.5, tZoom * Math.exp(-dy * 0.004)));
+      const z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, tZoom * Math.exp(-dy * 0.004)));
       const k = z / tZoom;
       tPanX += (e.clientX - W / 2 - tPanX) * (1 - k);
       tPanY += (e.clientY - Ht / 2 - tPanY) * (1 - k);
@@ -1360,18 +1386,6 @@
     else { tPanX -= e.deltaX * unit; tPanY -= e.deltaY * unit; }
     clampPan();
   }, { passive: false });
-
-  // Keep the dock clear of the fixed footer bar. Only the collapsed header
-  // counts: when the list is expanded it grows to 45vh and the dock must not
-  // leap up with it.
-  const footerHead = document.getElementById('all-langs-title');
-  const syncDockOffset = () => {
-    const h = footerHead.getBoundingClientRect().height;
-    document.documentElement.style.setProperty('--dock-bottom', Math.round(h + 14) + 'px');
-  };
-  addEventListener('resize', syncDockOffset);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncDockOffset);
-  syncDockOffset();
 
   // ---- Generation depth ----
   const depthRange = document.getElementById('depth-range');
@@ -1464,7 +1478,7 @@
     const hits = all.slice(0, 8).map((h) => h[0]);
     hits.forEach((i, k) => {
       const row = document.createElement('div'); row.setAttribute('role', 'option'); row.id = 'sr-opt-' + k; row.textContent = G.nodes[i].t;
-      const sp = document.createElement('span'); sp.textContent = G.nodes[i].a ?? ''; row.appendChild(sp);
+      const sp = document.createElement('span'); sp.textContent = G.nodes[i].a == null ? '' : yearText(G.nodes[i].a); row.appendChild(sp);
       row.addEventListener('click', () => { select(i); closeResults(); search.value = ''; });
       results.appendChild(row);
     });
@@ -1491,7 +1505,13 @@
   btnHelp.addEventListener('click', openHelp);
   helpClose.addEventListener('click', closeHelp);
   helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
-  helpOverlay.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); helpClose.focus(); } });   // single focusable control — keep focus inside the dialog
+  helpOverlay.addEventListener('keydown', (e) => {   // keep focus inside the dialog
+    if (e.key !== 'Tab') return;
+    const stops = [...helpOverlay.querySelectorAll('button, a[href]')];
+    const at = stops.indexOf(document.activeElement);
+    e.preventDefault();
+    stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length].focus();
+  });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !helpOverlay.hidden) { e.stopImmediatePropagation(); closeHelp(); } }, true);
 
   // ---- Time-axis flip (oldest up ⇄ newest up) ----
@@ -1515,13 +1535,19 @@
   btnFocus.addEventListener('click', () => { focusOn = !focusOn; setToggle(btnFocus, focusOn); });
 
   // ---- URL hash restore ----
-  const hm = location.hash.match(/^#lang=(.+)$/);
-  if (hm) {
+  // On load, and again whenever the hash changes in the same tab (a share link pasted into
+  // the address bar or followed from another page). select()/deselect() update the URL with
+  // history.replaceState, which does not fire `hashchange`, so this cannot loop.
+  function restoreFromHash() {
+    const hm = location.hash.match(/^#lang=(.+)$/);
+    if (!hm) { if (sel !== -1) deselect(); return; }   // hash cleared (e.g. Back to the bare URL)
     let w = null;
     try { w = decodeURIComponent(hm[1]); } catch {}   // tolerate malformed %-encoding in shared URLs
     const i = w === null ? -1 : G.nodes.findIndex((n) => n.w === w);
-    if (i !== -1) select(i);
+    if (i !== -1 && i !== sel) select(i);
   }
+  restoreFromHash();
+  addEventListener('hashchange', restoreFromHash);
 })();
 </script>
 </body>

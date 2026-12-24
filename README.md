@@ -138,7 +138,9 @@ vertical rods grouped into regional bands
   **[pl-graph](https://github.com/takahira/pl-graph)** — a dependency-free,
   rotating Canvas 2D time helix — which in turn was inspired by Marble's
   learning-topic graph ([withmarbleapp/os-taxonomy](https://github.com/withmarbleapp/os-taxonomy)).
-- Country data derived from **Wikipedia** and **Wikidata** (CC BY-SA 4.0 / CC0).
+- Country data (`data.js`) adapted from the **English Wikipedia** and **Wikidata** (CC0) and
+  licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT — see
+  [LICENSE-DATA.md](LICENSE-DATA.md).
 - Fonts **Orbitron** and **Space Grotesk** (SIL Open Font License — full license
   texts in [fonts/](fonts/)), bundled as woff2.
 - Code licensed under the **MIT License** (see [LICENSE](LICENSE)).
