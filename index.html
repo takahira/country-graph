@@ -536,6 +536,7 @@
   var camReady = false;   // see resize(): set once the camera state exists
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
+    const widthChanged = W !== innerWidth;
     W = innerWidth; Ht = innerHeight;
     cv.width = W * dpr; cv.height = Ht * dpr;
     cv.style.width = W + 'px'; cv.style.height = Ht + 'px';
@@ -556,6 +557,8 @@
       clampPan();
       panX = Math.max(-m, Math.min(m, panX));
       panY = Math.max(-m, Math.min(m, panY));
+      // Width only: mobile browsers fire height-only resizes as the URL bar collapses
+      if (widthChanged && sel !== -1 && focusOn) focusNode(sel);
     }
   }
   addEventListener('resize', resize); resize();
@@ -953,7 +956,7 @@
   }
 
   function select(i) {
-    if (sel === -1 && focusOn) savedCam = { yaw, pitch, zoom, panX, panY };
+    if (sel === -1 && focusOn) savedCam = { yaw, pitch, zoom, panX, panY, driftY };
     // A filtered-out node must become visible when selected — from search, from
     // the card's own lineage rows, or from the full list.
     if (!activeBuckets.has(G.nodes[i].g)) { activeBuckets.add(G.nodes[i].g); syncChips(); }
@@ -978,6 +981,7 @@
       while (ry - yaw < -Math.PI) ry += TAU;
       tYaw = ry; tPitch = savedCam.pitch; tZoom = savedCam.zoom;
       tPanX = savedCam.panX; tPanY = savedCam.panY;
+      panY += driftY - savedCam.driftY; driftY = savedCam.driftY;   // hand the drift back without a visible jump
       savedCam = null;
     }
     try { history.replaceState(null, '', location.pathname + location.search); } catch {}
@@ -992,18 +996,28 @@
     tYaw = target;
     tZoom = Math.max(tZoom, 1.4);
     const goalY = matchMedia('(max-width: 640px)').matches ? Ht * 0.3 : Ht * 0.5;
-    const [sy] = projY(M[mid + 1]);
     tPanX = 0;
-    // `projY` measures against the CURRENT panY, so the correction it yields is
-    // relative to where the camera is now -- adding it to the pending `tPanY`
-    // double-counts a move still in flight. Clicking a second node before the
-    // first settled therefore landed it off-centre, and the error accumulated
-    // over rapid navigation. Derive the target from current state instead.
-    tPanY = panY + (goalY - sy);
+    // Fold the idle drift into the pan: it is frozen while a node is selected, and
+    // as a separate offset it would push the pan past its limit.
+    panY += driftY; driftY = 0;
+    // Solve for the pan with the camera the view will SETTLE on (target yaw, pitch
+    // and zoom). Measuring with the current camera, or on the helix axis instead of
+    // at the node, lands off-centre: the zoom scales the offset, and turning the
+    // node to the near side moves it vertically whenever the view is tilted.
+    tPanY = goalY - settledY(mx, M[mid + 1], mz);
     clampPan();
   }
+  // Screen y of a model point once the camera reaches its targets, before any pan
+  function settledY(X, Y, Z) {
+    const cp = Math.cos(tPitch), sp = Math.sin(tPitch), b = fitScale() * tZoom;
+    const rz = X * Math.sin(tYaw) + Z * Math.cos(tYaw);
+    const ry = Y * cp - rz * sp, rz2 = Y * sp + rz * cp;
+    return Ht / 2 + ry * b * FOV / Math.max(FOV * 0.1, FOV + rz2 * b);
+  }
   function panLimit() {
-    return 0.5 * HH * fitScale() * tZoom + 0.25 * Math.max(W, Ht);
+    // Perspective magnifies the near side, so its ends reach further than the axis does
+    const b = fitScale() * tZoom, near = FOV / Math.max(FOV * 0.1, FOV - 0.5 * HH * b * Math.abs(Math.sin(tPitch)) - RAD * 1.2 * b);
+    return 0.5 * HH * b * near + 0.25 * Math.max(W, Ht);
   }
   camReady = true;
   function clampPan() {
