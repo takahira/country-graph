@@ -62,9 +62,9 @@
   header {
     position: fixed; top: 0; left: 0; right: 0;
     padding: 18px 22px 30px;
-    background: linear-gradient(to bottom, rgba(7,11,20,0.95) 45%, transparent);
+    background: linear-gradient(to bottom, rgba(7,11,20,0.96) calc(100% - 34px), transparent);
     pointer-events: none; z-index: 5;
-    display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 8px 13px; flex-wrap: wrap;
   }
   header h1 {
     font-family: 'Orbitron', ui-monospace, "SF Mono", Menlo, monospace;
@@ -76,10 +76,24 @@
     filter: drop-shadow(0 0 14px rgba(84, 216, 255, 0.35));
   }
 
+  #intro {
+    flex-basis: 100%;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 0.9rem; color: #aab5c8;
+  }
+  #intro[hidden], #intro-hint[hidden] { display: none; }
+  #intro-spot {
+    text-align: left;
+    padding: 2px 0; background: none; border: 0; color: #fff; font-size: 1rem; font-weight: 600;
+    text-decoration: underline; text-decoration-color: rgba(84, 216, 255, 0.7); text-underline-offset: 4px;
+    cursor: pointer; pointer-events: auto;
+  }
+  #intro-spot:hover { text-decoration-color: #fff; }
+  #intro-spot:focus-visible { outline: 2px solid rgba(84, 216, 255, 0.85); outline-offset: 3px; border-radius: 3px; }
+
   #search-wrap { position: fixed; top: 16px; right: 16px; z-index: 8; pointer-events: auto; width: min(240px, 46vw); }
   #search {
-    width: 100%; padding: 7px 12px; font-family: 'Orbitron', ui-monospace, monospace;
-    font-size: 0.78rem; letter-spacing: 0.1em; color: var(--text);
+    width: 100%; padding: 7px 12px;
+    font-size: 0.88rem; color: var(--text);
     background: var(--panel); border: 2px solid rgba(125, 145, 190, 0.45); border-radius: 8px; outline: none;
   }
   #search:focus { border-color: rgba(125, 165, 255, 0.7); }
@@ -114,13 +128,12 @@
     max-width: min(430px, calc(100vw - 28px));
   }
   #depth label {
-    font-family: 'Orbitron', ui-monospace, monospace; letter-spacing: 0.08em;
-    font-size: 0.74rem; font-weight: 600; color: #eef3fb; white-space: nowrap;
+    font-size: 0.86rem; font-weight: 600; color: #eef3fb; white-space: nowrap;
   }
   #depth-range { flex: 1; min-width: 96px; accent-color: #7da5ff; cursor: pointer; }
   #depth-range:focus-visible { outline: 2px solid rgba(125, 165, 255, 0.7); outline-offset: 3px; }
   #depth-count {
-    font-family: 'Orbitron', ui-monospace, monospace; font-size: 0.7rem;
+    font-size: 0.82rem;
     color: var(--text-dim); white-space: nowrap; min-width: 8ch; text-align: right;
   }
   #legend {
@@ -128,7 +141,6 @@
   }
   .chip {
     display: inline-flex; align-items: center; gap: 7px;
-    font-family: 'Orbitron', ui-monospace, monospace; letter-spacing: 0.1em;
     padding: 6px 12px; font-size: 0.9rem; font-weight: 600; color: #eef3fb;
     border-radius: 999px;
     background: rgba(13, 19, 33, 0.97); border: 1px solid rgba(150, 170, 215, 0.35);
@@ -148,11 +160,11 @@
   }
   #card.open { display: flex; }
   #card-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--panel-border); }
-  #card-title { font-family: 'Orbitron', ui-monospace, monospace; font-size: 1.22rem; font-weight: 700; letter-spacing: 0.1em; padding-right: 40px; overflow-wrap: anywhere; }
+  #card-title { font-size: 1.22rem; font-weight: 700; padding-right: 40px; overflow-wrap: anywhere; }
   #card-meta { margin-top: 6px; font-size: 0.89rem; color: var(--text-dim); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   #card-meta i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-  #card-designer { flex-basis: 100%; }
-  #card-provenance { flex-basis: 100%; opacity: 0.62; font-size: 0.74rem; }
+  #card-meta .designer { flex-basis: 100%; }
+  #card-meta .provenance { flex-basis: 100%; opacity: 0.62; font-size: 0.74rem; }
   #card-body { overflow-y: auto; padding: 10px 16px 12px; }
   #card h3 { font-size: 0.84rem; font-weight: 600; letter-spacing: 0.08em; margin: 10px 0 5px; }
   #card h3.up { color: var(--accent-up); }
@@ -192,7 +204,6 @@
     position: relative; flex: none;
     width: 32px; height: 32px; border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
-    font-family: 'Orbitron', ui-monospace, monospace;
     font-size: 0.9rem; font-weight: 700; cursor: pointer; color: #bfeaff;
     background: radial-gradient(circle at 50% 34%, rgba(84, 216, 255, 0.20), rgba(13, 19, 33, 0.92));
     border: 2px solid rgba(84, 216, 255, 0.55);
@@ -252,13 +263,24 @@
   }
 
   @media (max-width: 640px) {
-    header { padding: 12px 165px 20px 14px; }   /* keep space for the search box on the right */
+    header { padding: 14px 165px 30px 14px; }   /* keep space for the search box on the right */
+    header h1 { font-size: 0.74rem; letter-spacing: 0.05em; line-height: 1.35; }
+    #intro { margin-right: -151px; font-size: 0.82rem; }   /* below the search box, so it can use the full width */
+    #intro-spot { font-size: 0.92rem; }
     #search-wrap { top: 12px; right: 12px; width: 145px; }
     #search { padding: 6px 10px; font-size: 0.8rem; }
     #card { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: 46vh; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
     #dock { left: 10px; right: 10px; bottom: calc(var(--dock-bottom, 56px) + env(safe-area-inset-bottom)); }
-    #legend { gap: 4px; max-width: none; }
-    .chip { padding: 5px 10px; font-size: 0.9rem; }
+    /* One swipeable row: the colour key first, then the toggles; help stays pinned at the right */
+    #dock { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    #dock::-webkit-scrollbar { display: none; }
+    #controls { display: contents; }
+    #legend { order: -1; flex: none; flex-wrap: nowrap; gap: 6px; max-width: none; }
+    .chip { min-height: 38px; padding: 0 12px; font-size: 0.86rem; white-space: nowrap; }
+    #controls button { width: 38px; height: 38px; }
+    #controls button::after { display: none; }
+    #controls #btn-help { position: sticky; right: 0; background: #0d1321; }
+    #depth { flex: none; width: 250px; min-height: 38px; }
   }
 
   /* Visible only to assistive tech. NOT display:none -- that would hide it from
@@ -287,6 +309,7 @@
   }
   #all-langs-toggle:hover, #all-langs-toggle:focus-visible { color: #fff; }
   #all-langs-list { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 12px; }
+  #all-langs-list[hidden] { display: none; }   /* the ID rule above outranks the browser's own [hidden] rule */
   #all-langs-list button {
     background: rgba(127, 215, 255, 0.08); border: 1px solid rgba(127, 215, 255, 0.22);
     color: #cfe6f5; border-radius: 4px; padding: 3px 8px; cursor: pointer; font: inherit;
@@ -295,17 +318,25 @@
     background: rgba(127, 215, 255, 0.2); color: #fff;
   }
   @media (prefers-reduced-motion: reduce) { #all-langs { transition: none; } }
+  body { --column: clamp(155px, 15.5vw, 224px); }   /* lineage columns: polity names run longer than most */
 </style>
+<link rel="stylesheet" href="lineage.css">
 </head>
 <body>
+<main>
 <canvas id="cv" tabindex="0" role="application"
         aria-label="Time helix of country succession. Focus this canvas and use the arrow keys to rotate and tilt, Shift with the arrow keys to pan, plus and minus to zoom, Home to reset. The full list of polities is below the graph."
         aria-describedby="cv-help">Your browser does not support the canvas element. Every polity in this
   graph is also listed as a button under &ldquo;All polities&rdquo; below.</canvas>
+</main>
 <p id="cv-help" class="sr-only">The graph is decorative for assistive technology; the same data is available as a list of buttons under &ldquo;All polities&rdquo;, each opening its lifespan, region, form of government and succession relationships.</p>
 
 <header>
   <h1>Country Succession Graph</h1>
+  <p id="intro" hidden>
+    <button id="intro-spot" type="button"></button>
+    <span id="intro-hint">Click any sphere to see what came before and after. Drag to turn.</span>
+  </p>
 </header>
 
 <div id="search-wrap">
@@ -330,6 +361,19 @@
   <div id="legend" role="group" aria-label="Region legend"></div>
 </div>
 
+<section id="lineage" aria-labelledby="lineage-title" hidden>
+  <div id="lineage-head">
+    <h2 id="lineage-title" tabindex="-1"></h2>
+    <div id="lineage-meta"></div>
+    <div id="lineage-tools">
+      <div id="lineage-depth" role="group" aria-label="Generations to show"><span>Generations</span></div>
+      <button id="lineage-locate" type="button">Show in helix</button>
+      <button id="lineage-close" type="button">Close</button>
+    </div>
+  </div>
+  <div id="lineage-scroll"></div>
+</section>
+
 <aside id="card" aria-live="polite">
   <button id="btn-close" aria-label="Close">✕</button>
   <div id="card-head">
@@ -338,6 +382,7 @@
   </div>
   <div id="card-body"></div>
   <div id="card-foot">
+    <button id="card-lineage" type="button">Show lineage</button>
     <a id="card-wiki" href="#" target="_blank" rel="noopener noreferrer">Wikipedia ↗</a>
   </div>
 </aside>
@@ -352,7 +397,7 @@
       <li><span class="k">Drag / one finger</span><span class="d">Rotate (horizontal) &amp; tilt (vertical)</span></li>
       <li><span class="k">Two-finger scroll</span><span class="d">Pan (up/down, left/right)</span></li>
       <li><span class="k">Mouse wheel / pinch</span><span class="d">Zoom</span></li>
-      <li><span class="k">Click a node</span><span class="d">Select &amp; trace lineage (parents = amber, children = cyan)</span></li>
+      <li><span class="k">Click a node</span><span class="d">Open its lineage: predecessors on the left, successors on the right, up to 3 generations</span></li>
       <li><span class="k">Search (top right)</span><span class="d">Jump to a country</span></li>
       <li><span class="k">Back (slider)</span><span class="d">How many generations of succession to show, counting back from the present</span></li>
       <li><span class="k">Legend chips (bottom)</span><span class="d">Filter by region (⌘/Shift to toggle individually)</span></li>
@@ -362,7 +407,7 @@
       <li><span class="k">+ / − / Home</span><span class="d">Zoom in · zoom out · reset the view</span></li>
       <li><span class="k">&ldquo;All polities&rdquo; (bottom)</span><span class="d">Every polity as a keyboard-reachable list, oldest first</span></li>
     </ul>
-    <p id="help-foot">Height = year of founding · size = number of successions · color = region · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view slowly drifts down the timeline and loops back to the start.<br>Data: Wikipedia (CC BY-SA 4.0) &amp; Wikidata (CC0)</p>
+    <p id="help-foot">Height = year of founding · size = number of successions · color = region · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view drifts down the timeline and lights up one influential polity at a time.<br>Data: Wikipedia (CC BY-SA 4.0) &amp; Wikidata (CC0)</p>
   </div>
 </div>
 
@@ -376,6 +421,7 @@
 </section>
 
 <script src="data.js"></script>
+<script src="lineage.js"></script>
 <script>
 (() => {
   'use strict';
@@ -581,6 +627,7 @@
 
   const S = new Float32Array(total * 3);   // projected sx, sy, persp — one entry per ribbon point
   const order = Array.from({ length: N }, (_, i) => i);
+  const EDGE_FAR = 0.03, EDGE_NEAR = 0.12;   // edge opacity: at the back, and what the front adds
   const EDGE_BUCKETS = Array.from({ length: 6 }, () => []);
   // A ribbon's stand-in for depth sorting, hit testing and labels: its midpoint.
   const MID = new Int32Array(N);
@@ -624,7 +671,7 @@
   const visible = (i) => activeBuckets.has(G.nodes[i].g) && (G.nodes[i].d || 0) <= genLimit;
 
   // ---- Appear animation (oldest nodes light up first) ----
-  let t0 = performance.now();   // let: restarted once when the first-visit help modal closes
+  const t0 = performance.now();
   const APPEAR_MS = REDUCED ? 0 : 3200;
   let now = t0;
   const appearOf = (i) => {
@@ -633,7 +680,49 @@
     return Math.max(0, Math.min(1, p * 10));
   };
 
+  // ---- Spotlight: while nothing is selected, light up one influential polity at a time ----
+  const SPOT_MS = 9000, SPOT_POOL = 14, SPOT_MEMORY = 4, SPOT_MARGIN = 90;
+  const spotRank = [...G.nodes.keys()].filter((i) => out[i].length).sort((a, b) => out[b].length - out[a].length);
+  const intro = document.getElementById('intro');
+  const spotButton = document.getElementById('intro-spot');
+  let spot = -1, spotAt = 0, spotSeen = [];
+  // The most influential one inside the middle of the view, so it follows the drift along the timeline
+  function nextSpot() {
+    const inView = (i) => S[MID[i] + 1] > topClear + SPOT_MARGIN && S[MID[i] + 1] < Ht * 0.72;
+    const usable = spotRank.filter(visible).slice(0, SPOT_POOL).filter((i) => i !== spot);
+    const pick = usable.find((i) => inView(i) && !spotSeen.includes(i)) ?? usable.find(inView);
+    if (pick === undefined) {   // nothing better in view: keep the current one, unless a filter has hidden it
+      if (spot !== -1 && !visible(spot)) { spot = -1; intro.hidden = true; }
+      return;
+    }
+    spot = pick;
+    spotSeen = [pick, ...spotSeen].slice(0, SPOT_MEMORY);
+    spotButton.textContent = `${labelOf(pick)} was followed by ${out[pick].length} states`;
+    intro.hidden = false;
+  }
+  function updateSpot() {
+    if (sel !== -1 || now - t0 < APPEAR_MS) return;
+    const held = intro.matches(':hover') || intro.contains(document.activeElement);   // do not change it under the pointer
+    const due = (spinOn || driftOn) && !held && now - spotAt > SPOT_MS;
+    if (spot === -1 || !visible(spot) || due) { nextSpot(); spotAt = now; }
+  }
+  function strokeSuccessions(i, alpha, width) {
+    ctx.lineWidth = width;
+    const line = (from, to) => { ctx.moveTo(S[from], S[from + 1]); ctx.lineTo(S[to], S[to + 1]); };
+    const drawable = (j) => visible(j) && appearOf(j) > 0;
+    ctx.strokeStyle = `rgba(255, 180, 84, ${alpha})`;
+    ctx.beginPath(); for (const j of inc[i]) if (drawable(j)) line(tailOf(j), headOf(i)); ctx.stroke();
+    ctx.strokeStyle = `rgba(84, 216, 255, ${alpha})`;
+    ctx.beginPath(); for (const j of out[i]) if (drawable(j)) line(tailOf(i), headOf(j)); ctx.stroke();
+  }
+
+  // Labels start below the header, whose height depends on the intro line and on wrapping
+  const HEADER_FADE = 30;
+  let topClear = 60;
+  new ResizeObserver(([entry]) => { topClear = entry.target.offsetHeight - HEADER_FADE; wake(); }).observe(document.querySelector('header'));
+
   // ---- Rendering ----
+  const LABEL_FONT = '"Space Grotesk", -apple-system, sans-serif';
   // A zero-length span (a polity that began and ended in the same year, or one
   // whose end date is unknown) still has two coincident points, so `lineCap:
   // round` renders it as a dot without a special case.
@@ -649,8 +738,8 @@
     ctx.clearRect(0, 0, W, Ht);
 
     // year grid (horizontal lines + labels on the left)
-    ctx.font = '700 13px Orbitron, ui-monospace, "SF Mono", monospace';
-    ctx.letterSpacing = '2px';
+    ctx.font = `500 13px ${LABEL_FONT}`;
+    ctx.letterSpacing = '0.5px';
     ctx.textAlign = 'left';
     // The axis spans some 5,400 years and is deliberately non-linear, so the grid
     // is drawn from a fixed ladder of round years rather than a constant step —
@@ -658,7 +747,7 @@
     let lastGridY = -Infinity;
     for (const yr of GRID_YEARS) {
       const [sy] = projY(dirY * (axisT(yr) - 0.5) * HH);
-      if (sy < 88 || sy > Ht - 20) continue;
+      if (sy < topClear + 14 || sy > Ht - 20) continue;
       // The ladder is denser than the axis at some zoom levels; drop rungs that
       // would print on top of the previous label rather than stacking them.
       if (Math.abs(sy - lastGridY) < 18) continue;
@@ -718,7 +807,7 @@
       for (let b = 0; b < K; b++) {
         const arr = EDGE_BUCKETS[b];
         if (!arr.length) continue;
-        ctx.strokeStyle = `rgba(140, 160, 200, ${(0.02 + 0.1 * ((b + 0.5) / K)).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(140, 160, 200, ${(EDGE_FAR + EDGE_NEAR * ((b + 0.5) / K)).toFixed(3)})`;
         ctx.beginPath();
         for (let j = 0; j < arr.length; j += 2) { ctx.moveTo(S[arr[j]], S[arr[j] + 1]); ctx.lineTo(S[arr[j + 1]], S[arr[j + 1] + 1]); }
         ctx.stroke();
@@ -730,13 +819,17 @@
         if (ap <= 0) continue;
         const a = tailOf(s), b = headOf(t);
         const depth = Math.max(0, Math.min(1, ((S[a + 2] + S[b + 2]) / 2 - 0.72) * 3));
-        ctx.strokeStyle = `rgba(140, 160, 200, ${((0.02 + 0.1 * depth) * ap).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(140, 160, 200, ${((EDGE_FAR + EDGE_NEAR * depth) * ap).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(S[a], S[a + 1]); ctx.lineTo(S[b], S[b + 1]); ctx.stroke();
       }
     }
 
+    const spotOn = !selActive && introDone && spot !== -1 && visible(spot);
+    if (spotOn) strokeSuccessions(spot, 0.6, 1.5);
+
     // lifespan ribbons (painter's order, back to front)
     order.sort((a, b) => S[MID[a] + 2] - S[MID[b] + 2]);
+    if (spotOn) { order.splice(order.indexOf(spot), 1); order.push(spot); }   // its lines must not end behind a neighbour
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const i of order) {
@@ -756,7 +849,7 @@
           ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.arc(x, y, r + 2.6, 0, TAU); ctx.stroke();
         }
-        if (i === sel || i === hover) {
+        if (i === sel || i === hover || (spotOn && i === spot)) {
           ctx.strokeStyle = 'rgba(255,255,255,0.95)';
           ctx.lineWidth = i === sel ? 2.6 : 1.5;
           ctx.beginPath(); ctx.arc(x, y, r + 2.6, 0, TAU); ctx.stroke();
@@ -781,7 +874,7 @@
         ctx.lineWidth = 1.6;
         strokeRibbon(base, c);
       }
-      if (i === sel || i === hover) {
+      if (i === sel || i === hover || (spotOn && i === spot)) {
         ctx.strokeStyle = 'rgba(255,255,255,0.95)';
         ctx.lineWidth = i === sel ? 2.2 : 1.4;
         strokeRibbon(base, c);
@@ -801,20 +894,20 @@
       if (!visible(i) || appearOf(i) < 1) continue;
       const persp = S[MID[i] + 2];
       const r = radiusOf(i) * persp * zoomR();
-      const show = i === hover || (selActive ? (i === sel || (dirSet.has(i) && r >= 2.2)) : r >= 4.5);
+      const show = i === hover || (spotOn && i === spot) || (selActive ? (i === sel || (dirSet.has(i) && r >= 2.2)) : r >= 4.5);
       if (!show) continue;
-      cands.push([i === sel ? 1e9 : i === hover ? 1e8 : r * (1 + G.nodes[i].c * 0.05), i, r, persp]);
+      cands.push([i === sel ? 1e9 : i === hover ? 1e8 : spotOn && i === spot ? 1e7 : r * (1 + G.nodes[i].c * 0.05), i, r, persp]);
     }
     cands.sort((a, b) => b[0] - a[0]);
     if (cands.length > LABEL_CAP) cands.length = LABEL_CAP;
     const placed = [];
     for (const [, i, r, persp] of cands) {
       const inL = selActive && (i === sel || ancSet.has(i) || descSet.has(i));
-      const fs = i === sel ? 13 : Math.min(12, Math.round(8 + r * 0.35));
+      const fs = i === sel ? 14 : Math.min(13, Math.round(9 + r * 0.35));
       const mid = MID[i];
       const lx = S[mid], ly = S[mid + 1] - r - 5;
-      if (ly - fs < 38) continue;
-      ctx.font = `700 ${fs}px Orbitron, ui-monospace, "SF Mono", monospace`;
+      if (ly - fs < topClear) continue;
+      ctx.font = `600 ${fs}px ${LABEL_FONT}`;
       const w2 = ctx.measureText(labelOf(i)).width / 2 + 3;
       let hit = false;
       for (const [x0, x1, y0, y1] of placed) { if (lx + w2 > x0 && lx - w2 < x1 && ly > y0 && ly - fs < y1) { hit = true; break; } }
@@ -827,10 +920,22 @@
   }
 
   // ---- Main loop ----
-  let last = performance.now();
+  // Runs only while something moves. Everything that can change the picture starts
+  // from an event, so waking on events (captured, before their handlers) is enough.
+  let raf = 0, last = 0;   // last = 0: first frame after a pause, no elapsed time to account for
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  for (const type of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel', 'pointerleave', 'wheel',
+    'keydown', 'click', 'input', 'resize', 'hashchange']) addEventListener(type, wake, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', wake);
+
+  const FRAME_MS = 1000 / 60;
+  // `rate` is the share of the remaining distance covered per 60 Hz frame, whatever the real refresh rate
+  const ease = (cur, target, rate, dt, eps) =>
+    (Math.abs(target - cur) < eps ? target : cur + (target - cur) * (1 - Math.pow(1 - rate, dt / FRAME_MS)));
   function frame(t) {
+    raf = 0;
     now = t;
-    const dt = Math.min(t - last, 64); last = t;
+    const dt = last ? Math.min(t - last, 64) : FRAME_MS; last = t;
     if (spinOn && sel === -1 && hover === -1) tYaw += dt * 0.000238;
     // while idle, slowly descend the timeline one way (loop back to the oldest at the end)
     if (driftOn && sel === -1 && hover === -1 && !dragging) {
@@ -838,17 +943,20 @@
       driftY -= dt * 0.021;
       if (driftY < -bound) driftY += 2 * bound;
     }
-    yaw += (tYaw - yaw) * 0.11;
-    pitch += (tPitch - pitch) * 0.11;
-    zoom += (tZoom - zoom) * 0.18;
-    panX += (tPanX - panX) * 0.12;
-    panY += (tPanY - panY) * 0.12;
+    yaw = ease(yaw, tYaw, 0.11, dt, 1e-4);
+    pitch = ease(pitch, tPitch, 0.11, dt, 1e-4);
+    zoom = ease(zoom, tZoom, 0.18, dt, 1e-4);
+    panX = ease(panX, tPanX, 0.12, dt, 0.05);
+    panY = ease(panY, tPanY, 0.12, dt, 0.05);
     project();
+    updateSpot();
     draw();
-    requestAnimationFrame(frame);
+    const idleMotion = (spinOn || driftOn) && sel === -1 && hover === -1;
+    const settled = yaw === tYaw && pitch === tPitch && zoom === tZoom && panX === tPanX && panY === tPanY;
+    if (idleMotion || !settled || now - t0 < APPEAR_MS) raf = requestAnimationFrame(frame);
   }
-  if (document.fonts && document.fonts.load) document.fonts.load('700 15px Orbitron');
-  requestAnimationFrame(frame);
+  if (document.fonts && document.fonts.load) document.fonts.load(`600 13px ${LABEL_FONT}`).then(wake, wake);
+  wake();
 
   // ---- Hit testing ----
   const HIT_PAD = 8, MIN_HIT = 12;   // extra pick margin and minimum touch-target radius (px)
@@ -890,6 +998,7 @@
 
   // ---- Detail card ----
   const card = document.getElementById('card');
+  const tooltip = document.getElementById('tooltip');
   const cardTitle = document.getElementById('card-title');
   const cardMeta = document.getElementById('card-meta');
   const cardBody = document.getElementById('card-body');
@@ -920,26 +1029,22 @@
     row.addEventListener('click', () => onPick(i));
     return row;
   }
-  function fillCard(i) {
+  function describe(i) {   // span, region, government, provenance: shared by the card and the lineage header
     const n = G.nodes[i];
-    cardTitle.textContent = n.t;
-    cardMeta.textContent = '';
-    const dot = document.createElement('i'); dot.style.background = colorOf(n.g);
-    const para = document.createElement('span'); para.appendChild(dot);
-    para.appendChild(document.createTextNode(n.g >= 0 ? G.buckets[n.g] : 'Unknown region'));
-    const yr = document.createElement('span'); yr.textContent = spanLabel(n);
-    cardMeta.append(yr, para);
-    if (n.v) {
-      const ds = document.createElement('span'); ds.id = 'card-designer'; ds.textContent = n.v;
-      cardMeta.appendChild(ds);
-    }
-    if (n.p !== 'ii') {
-      const note = document.createElement('span');
-      note.id = 'card-provenance';
-      note.textContent = provenanceNote(n.p);
-      cardMeta.appendChild(note);
-    }
-    cardWiki.href = WIKI + encodeURIComponent(n.w.replace(/ /g, '_'));
+    const text = (value, className = '') => {
+      const span = document.createElement('span'); span.className = className; span.textContent = value; return span;
+    };
+    const region = document.createElement('span');
+    const mark = document.createElement('i'); mark.style.background = colorOf(n.g);
+    region.append(mark, n.g >= 0 ? G.buckets[n.g] : 'Unknown region');
+    return [text(spanLabel(n)), region, ...(n.v ? [text(n.v, 'designer')] : []),
+      ...(n.p !== 'ii' ? [text(provenanceNote(n.p), 'provenance')] : [])];
+  }
+  const wikiUrl = (i) => WIKI + encodeURIComponent(G.nodes[i].w.replace(/ /g, '_'));
+  function fillCard(i) {
+    cardTitle.textContent = G.nodes[i].t;
+    cardMeta.replaceChildren(...describe(i));
+    cardWiki.href = wikiUrl(i);
     cardBody.textContent = '';
     const byYear = (a, b) => (G.nodes[a].a ?? 9999) - (G.nodes[b].a ?? 9999);
     const secs = [
@@ -955,6 +1060,67 @@
     cardBody.scrollTop = 0;
   }
 
+  // ---- Lineage view (lineage.js): opens on selection, the helix stays one click away ----
+  const DEPTHS = [1, 2, 3];
+  const lineageEl = document.getElementById('lineage');
+  const lineageTitle = document.getElementById('lineage-title');
+  const lineageMeta = document.getElementById('lineage-meta');
+  const behindLineage = document.querySelectorAll('main, header, #dock, #all-langs');
+  let inHelix = false;   // true: the selection is shown in the helix, with the card beside it
+  const lineage = createLineageView({
+    root: document.getElementById('lineage-scroll'), inc, out,
+    label: (i) => G.nodes[i].t, year: (i) => G.nodes[i].a, weight: (i) => G.nodes[i].c, dot: (i) => colorOf(G.nodes[i].g),
+    yearText: (i) => (G.nodes[i].a == null ? 'No date' : yearText(G.nodes[i].a)),
+    upLabel: 'Preceded by', downLabel: 'Succeeded by', onPick: (i) => select(i),
+  });
+  const depthButtons = DEPTHS.map((d) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = d;
+    b.addEventListener('click', () => setDepth(d));
+    return b;
+  });
+  document.getElementById('lineage-depth').append(...depthButtons);
+  function setDepth(d) {
+    depthButtons.forEach((b, k) => b.setAttribute('aria-pressed', String(DEPTHS[k] === d)));
+    lineage.setDepth(d);
+  }
+  setDepth(matchMedia('(max-width: 640px)').matches ? 1 : 2);
+
+  function showSelection() {
+    const flat = sel !== -1 && !inHelix, wasFlat = !lineageEl.hidden;
+    lineageEl.hidden = !flat;
+    document.body.classList.toggle('lineage-open', flat);
+    for (const node of behindLineage) node.inert = flat;
+    card.classList.toggle('open', sel !== -1 && inHelix);
+    intro.hidden = sel !== -1 || spot === -1;
+    if (sel !== -1) dismissHint();
+    if (flat) {
+      tooltip.style.display = 'none';
+      lineageTitle.textContent = G.nodes[sel].t;
+      const wiki = document.createElement('a');
+      wiki.href = wikiUrl(sel); wiki.target = '_blank'; wiki.rel = 'noopener noreferrer'; wiki.textContent = 'Wikipedia';
+      lineageMeta.replaceChildren(...describe(sel), wiki);
+      lineage.show(sel);
+      lineageTitle.focus({ preventScroll: true });
+    } else if (wasFlat) {
+      lineage.hide();
+      cv.focus({ preventScroll: true });
+    }
+  }
+  // The hint has done its job once a polity has been opened
+  const HINT_KEY = 'country-graph-help-seen';
+  const introHint = document.getElementById('intro-hint');
+  try { introHint.hidden = localStorage.getItem(HINT_KEY) === '1'; } catch {}
+  function dismissHint() {
+    if (introHint.hidden) return;
+    introHint.hidden = true;
+    try { localStorage.setItem(HINT_KEY, '1'); } catch {}
+  }
+  spotButton.addEventListener('click', () => { if (spot !== -1) select(spot); });
+  document.getElementById('lineage-close').addEventListener('click', deselect);
+  document.getElementById('lineage-locate').addEventListener('click', () => { inHelix = true; showSelection(); });
+  document.getElementById('card-lineage').addEventListener('click', () => { inHelix = false; showSelection(); });
+
   function select(i) {
     if (sel === -1 && focusOn) savedCam = { yaw, pitch, zoom, panX, panY, driftY };
     // A filtered-out node must become visible when selected — from search, from
@@ -966,15 +1132,18 @@
       syncDepth();
     }
     sel = i;
+    wake();
     ancSet = new Set(inc[i]); descSet = new Set(out[i]); dirSet = new Set([...inc[i], ...out[i]]);
     fillCard(i);
-    card.classList.add('open');
     if (focusOn) focusNode(i);
+    showSelection();
     try { history.replaceState(null, '', '#lang=' + encodeURIComponent(G.nodes[i].w)); } catch {}
   }
   function deselect() {
     sel = -1; ancSet = descSet = dirSet = null;
-    card.classList.remove('open');
+    wake();
+    inHelix = false;
+    showSelection();
     if (savedCam) {   // restore the pre-selection view (yaw via the nearest equivalent angle)
       let ry = savedCam.yaw;
       while (ry - yaw > Math.PI) ry -= TAU;
@@ -1080,7 +1249,7 @@
       b.type = 'button';
       b.textContent = n.t + ' \u00b7 ' + spanLabel(n);
       b.setAttribute('aria-label', n.t + ', ' + spanLabel(n));
-      b.addEventListener('click', () => { select(i); cv.focus(); });
+      b.addEventListener('click', () => select(i));
       item.appendChild(b);
       frag.appendChild(item);
     }
@@ -1094,7 +1263,6 @@
   });
 
   // ---- Pointer interaction ----
-  const tooltip = document.getElementById('tooltip');
   let dragging = false, moved = 0, px = 0, py = 0, pinched = false;
   const pointers = new Map();
   let pinchDist = 0, pinchX = 0, pinchY = 0;
@@ -1176,7 +1344,7 @@
     return Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY);
   }
   addEventListener('wheel', (e) => {
-    const overPanel = e.target.closest && e.target.closest('#card, #help-overlay, #search-results, #all-langs');
+    const overPanel = e.target.closest && e.target.closest('#card, #lineage, #dock, #help-overlay, #search-results, #all-langs');
     if (overPanel) { if (e.ctrlKey) e.preventDefault(); return; }
     e.preventDefault();
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Ht : 1;
@@ -1314,15 +1482,9 @@
   const helpOverlay = document.getElementById('help-overlay');
   const btnHelp = document.getElementById('btn-help');
   const helpClose = document.getElementById('help-close');
-  const HELP_KEY = 'country-graph-help-seen';
-  let replayIntroOnClose = false;   // true only for the first-visit auto-open
   const openHelp = () => { helpOverlay.hidden = false; helpClose.focus(); };
   const closeHelp = () => {
     helpOverlay.hidden = true;
-    try { localStorage.setItem(HELP_KEY, '1'); } catch {}
-    // replay the appear intro the visitor could not see behind the modal (no-op when REDUCED: APPEAR_MS === 0)
-    if (replayIntroOnClose && APPEAR_MS) t0 = performance.now();
-    replayIntroOnClose = false;
     btnHelp.focus();
   };
   btnHelp.addEventListener('click', openHelp);
@@ -1330,9 +1492,6 @@
   helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) closeHelp(); });
   helpOverlay.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); helpClose.focus(); } });   // single focusable control — keep focus inside the dialog
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !helpOverlay.hidden) { e.stopImmediatePropagation(); closeHelp(); } }, true);
-  let helpSeen = false; try { helpSeen = localStorage.getItem(HELP_KEY) === '1'; } catch {}
-  // #lang= share links land straight on the shared node; help stays reachable via the "?" button
-  if (!helpSeen && !/^#lang=./.test(location.hash)) { replayIntroOnClose = true; openHelp(); }
 
   // ---- Time-axis flip (oldest up ⇄ newest up) ----
   const btnFlip = document.getElementById('btn-flip');
