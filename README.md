@@ -10,7 +10,7 @@ lineage* lays out up to three generations each way.
 
 The graph is defined **backwards from the present**: it starts from the 197 states
 that exist today and walks up the succession chains, so everything in it is an
-ancestor of somewhere that still exists. The **Back** slider caps how many
+ancestor of somewhere that still exists. **Generations back** in the settings caps how many
 generations of succession to show — 0 is the present day alone, 2 gets you the
 1,504 polities within two successions of it, and the full range reaches 18.
 
@@ -42,10 +42,10 @@ its dissolution — see [Layout](#layout).
   space returns to the view as you left it)
 - *Show lineage* in the card — choose 1–3 generations, point at a polity to trace its route,
   click to move to it (Esc or *Back to graph* returns to the helix and the card)
-- Dock (above the legend) — flip time axis · auto-rotate · time drift ·
-  center-on-click · help (?)
+- *Settings* (above the legend) — newest on top · rotate · scroll through time · center on
+  click · how many generations of succession to show, counting back from today
+- *How to use* — this list, in the page
 - Search (top right) — jump to a country (arrow keys + Enter work too)
-- Back slider — how many generations of succession to show, counting back from today
 - Legend chips — filter by region
 
 ## Layout
