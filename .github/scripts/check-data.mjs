@@ -94,6 +94,11 @@ const EXPECTED = [
   ['Soviet Union', { a: 1922, b: 1991 }],
   ['Czechoslovakia', { a: 1918, b: 1993 }],
   ['Ottoman Empire', { a: 1299, b: 1923 }],
+  // Named only as somebody's predecessor or successor. Their own infoboxes went unread,
+  // which put them at 395, at 1204 and at the single year 330 BC.
+  ['Byzantine Empire', { a: 330, b: 1453 }],
+  ['Dvaravati', { a: 601, b: 1100 }],
+  ['Sogdia', { a: -600, b: 1100 }],
 ];
 for (const [article, want] of EXPECTED) {
   const node = byArticle.get(article);

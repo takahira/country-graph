@@ -12,7 +12,7 @@ The graph is defined **backwards from the present**: it starts from the 197 stat
 that exist today and walks up the succession chains, so everything in it is an
 ancestor of somewhere that still exists. The **Back** slider caps how many
 generations of succession to show — 0 is the present day alone, 2 gets you the
-1,501 polities within two successions of it, and the full range reaches 18.
+1,504 polities within two successions of it, and the full range reaches 18.
 
 Unlike a language, a polity occupies a **span** of time rather than an instant, so
 `?shape=ribbon` redraws every node as a ribbon running from its founding year to
@@ -20,11 +20,11 @@ its dissolution — see [Layout](#layout).
 
 **Live:** <https://taka-hira.dev/country-graph/>
 
-![Time helix of country succession — 3,707 polities as glowing coloured spheres spiralling up a dark 3D chart, with year labels from 3000 BC to the present down the left edge](assets/screenshot.png)
+![Time helix of country succession — 3,724 polities as glowing coloured spheres spiralling up a dark 3D chart, with year labels from 3000 BC to the present down the left edge](assets/screenshot.png)
 
 ## About
 
-- **3,707 polities, 7,406 succession edges**, spanning 3400 BC to the present.
+- **3,724 polities, 7,429 succession edges**, spanning 3400 BC to the present.
 - 197 of them exist today; the rest are their ancestors, up to 18 generations back.
   The largest hubs are the Ottoman Empire, the Russian Empire, the Kingdom of
   Prussia, the Mughal Empire and the Qing dynasty.
@@ -100,20 +100,20 @@ vertical rods grouped into regional bands
   links it to modern Egypt. Relaying through such non-country articles was
   measured (against the 671 dropped at the time) and recovered only 108 of them,
   so it is not done.
-- **Years:** 91% of nodes take both dates from the infobox. The rest fall back to
+- **Years:** 92% of nodes take both dates from the infobox. The rest fall back to
   Wikidata (P571/P576), to "still extant", or to an adjacent polity's date; the
   detail card states which. Where Wikidata lists several founding years for a
   present-day state, the one on which a predecessor ended wins. Every extracted
-  year was machine-checked against its source field — 7,996 of 7,996 derivable,
+  year was machine-checked against its source field — 8,144 of 8,144 derivable,
   0 invented. Cross-checked against Wikidata independently: 84.0% exact/near
   agreement on start years and 86.8% on end years, the remainder being genuine
   Wikipedia↔Wikidata disagreements about the history rather than parsing errors.
-- **Edges:** 6,949 from Wikipedia infoboxes plus 457 the infoboxes lack: 451 that
+- **Edges:** 6,970 from Wikipedia infoboxes plus 459 the infoboxes lack: 453 that
   only Wikidata carries, and 6 restored by hand after an edit removed them from the
   articles (without them, 73 states from Bavaria to Ulm would vanish).
   The infobox is by far the richer source (6,220 edges Wikidata lacks), but it is
   thin on modern break-ups — the Soviet Union's infobox names two successors where
-  Wikidata's P1366 names all fifteen republics. The 457 are flagged in
+  Wikidata's P1366 names all fifteen republics. The 459 are flagged in
   `data.js`.
 - **Regions** come from coordinates (Wikidata P625, the article, or the capital
   city), falling back to continent, modern country, and finally propagation along
@@ -124,10 +124,10 @@ vertical rods grouped into regional bands
   the best achievable 10-slot palette scores CVD ΔE 6.7 / normal-vision 12.4
   against floors of 8 / 15, and even 8 slots miss. Seven clears both (8.9 / 16.2).
 - Succession is Wikipedia's and Wikidata's self-reported data, rendered as-is.
-  24 records give an end before their start and are drawn as points; 7 more had a
+  19 records give an end before their start and are drawn as points; 7 more had a
   missing BC marker (Old Chosŏn reads "2333" with no era beside "108 BCE") and
   were repaired.
-- 96 polities carry no usable date from any source and are not shown.
+- 79 polities carry no usable date from any source and are not shown.
 - Eighteen present-day countries — Germany, Greece, Portugal, Switzerland,
   Australia among them — appear only because Wikidata records their predecessors.
   Their succession chains end at a `History of …` article on Wikipedia, so the
