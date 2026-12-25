@@ -116,10 +116,11 @@ vertical rods grouped into regional bands
   Wikidata's P1366 names all fifteen republics. The 459 are flagged in
   `data.js`.
 - **Regions** come from coordinates (Wikidata P625, the article, or the capital
-  city), falling back to continent, modern country, and finally propagation along
-  the succession graph; 99.4% of nodes are placed. The coordinate classifier was
-  validated against Wikidata's continent property: 99.3% agreement on the 877
-  checkable nodes.
+  city), falling back to the present-day countries named in the infobox, the
+  continent, the neighbours in the succession graph, and Wikidata's country;
+  99.8% of nodes are placed, 14 of them by hand from their articles. The regions
+  read off coordinates agree with Wikidata's continent property on 99.8% of the
+  891 checkable nodes.
 - Seven regions, not ten, because ten categorical colors cannot be told apart:
   the best achievable 10-slot palette scores CVD ΔE 6.7 / normal-vision 12.4
   against floors of 8 / 15, and even 8 slots miss. Seven clears both (8.9 / 16.2).

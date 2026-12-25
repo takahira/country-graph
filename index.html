@@ -838,13 +838,13 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (const i of order) {
-      const inL = selActive && (i === sel || ancSet.has(i) || descSet.has(i));
+      const inL = inLineage(i);
       const mid = MID[i], persp = S[mid + 2];
       const ap = appearOf(i);
       const base = first[i] * 3, c = count[i];
       if (!visible(i)) continue;
       ctx.globalAlpha = (selActive ? (inL ? Math.min(1, 0.5 + 0.5 * persp * persp + 0.3) : (SHAPE === 'sphere' ? 0.16 : 0.14)) : (0.45 + 0.55 * persp * persp)) * ap;
-      const r = radiusOf(i) * persp * zoomR() * (0.4 + 0.6 * ap) * (inL ? (SHAPE === 'sphere' ? 1.35 : 1.5) : 1);
+      const r = drawnR(i);
       if (r < (SHAPE === 'sphere' ? 0.4 : 0.35)) continue;
       if (SHAPE === 'sphere') {
         const x = S[base], y = S[base + 1], dr = r * 1.35;
@@ -907,13 +907,12 @@
     if (cands.length > LABEL_CAP) cands.length = LABEL_CAP;
     const placed = [];
     for (const [, i, r, persp] of cands) {
-      const inL = selActive && (i === sel || ancSet.has(i) || descSet.has(i));
+      const inL = inLineage(i);
       const fs = i === sel ? 14 : Math.min(13, Math.round(9 + r * 0.35));
-      const mid = MID[i];
-      const lx = S[mid], ly = S[mid + 1] - r - 5;
-      if (ly - fs < topClear) continue;
       ctx.font = `600 ${fs}px ${LABEL_FONT}`;
       const w2 = ctx.measureText(labelOf(i)).width / 2 + 3;
+      const [lx, ly] = clearOfSelected(i, S[MID[i]], S[MID[i] + 1] - r - 5, w2, fs);
+      if (ly - fs < topClear) continue;
       let hit = false;
       for (const [x0, x1, y0, y1] of placed) { if (lx + w2 > x0 && lx - w2 < x1 && ly > y0 && ly - fs < y1) { hit = true; break; } }
       if (hit && i !== sel && i !== hover) continue;
@@ -922,6 +921,50 @@
       ctx.fillText(labelOf(i), lx, ly);
     }
     ctx.letterSpacing = '0px';
+  }
+
+  // ---- Room around the selected sphere ----
+  // Its neighbours in time can land on top of it, so whatever would touch it steps
+  // aside. Sideways only: the height is the year. Lines, labels and hit testing all
+  // read S, so they follow. A sphere is one point, so its index in S is its own; a
+  // ribbon is a line and stays put.
+  const inLineage = (i) => sel !== -1 && (i === sel || ancSet.has(i) || descSet.has(i));
+  const drawnR = (i) => radiusOf(i) * S[MID[i] + 2] * zoomR() * (0.4 + 0.6 * appearOf(i)) * (inLineage(i) ? (SHAPE === 'sphere' ? 1.35 : 1.5) : 1);
+  const extentOf = (i) => { const r = drawnR(i); return Math.max(r * 1.35, r + 4); };   // the disc or its ring, whichever is wider
+  const ASIDE_GAP = 4;
+  const aside = new Float32Array(N);       // current sideways shift (px)
+  function stepAside(dt) {
+    const on = SHAPE === 'sphere' && sel !== -1 && visible(sel);
+    const x = on ? S[sel * 3] : 0, y = on ? S[sel * 3 + 1] : 0, room = on ? extentOf(sel) + ASIDE_GAP : 0;
+    let settled = true;
+    for (let i = 0; i < N; i++) {
+      let goal = 0;
+      if (on && i !== sel && visible(i)) {
+        const dx = S[i * 3] - x, dy = S[i * 3 + 1] - y, reach = room + extentOf(i);
+        if (dx * dx + dy * dy < reach * reach) goal = (dx < 0 ? -1 : 1) * Math.sqrt(reach * reach - dy * dy) - dx;
+      }
+      if (goal === 0 && aside[i] === 0) continue;
+      const next = REDUCED ? goal : ease(aside[i], goal, 0.2, dt, 0.05);
+      if (next !== goal) settled = false;
+      aside[i] = next;
+      S[i * 3] += next;
+    }
+    return settled;
+  }
+
+  // A neighbour's name keeps off the selected sphere too: below its own sphere if that
+  // is clear, otherwise shifted outwards. Takes and returns [centre x, baseline y].
+  function clearOfSelected(i, lx, ly, w2, fs) {
+    if (SHAPE !== 'sphere' || sel === -1 || i === sel || !visible(sel)) return [lx, ly];
+    const x = S[sel * 3], y = S[sel * 3 + 1], room = extentOf(sel) + ASIDE_GAP;
+    const covers = (cx, base) => {
+      const dx = Math.max(0, Math.abs(cx - x) - w2), dy = Math.max(0, base - fs - y, y - base - 2);
+      return dx * dx + dy * dy < room * room;
+    };
+    if (!covers(lx, ly)) return [lx, ly];
+    const below = S[i * 3 + 1] + extentOf(i) + fs;
+    if (!covers(lx, below)) return [lx, below];
+    return [x + (S[i * 3] < x ? -1 : 1) * (room + w2), ly];
   }
 
   // ---- Main loop ----
@@ -954,10 +997,11 @@
     panX = ease(panX, tPanX, 0.12, dt, 0.05);
     panY = ease(panY, tPanY, 0.12, dt, 0.05);
     project();
+    const roomMade = stepAside(dt);
     updateSpot();
     draw();
     const idleMotion = (spinOn || driftOn) && sel === -1 && hover === -1;
-    const settled = yaw === tYaw && pitch === tPitch && zoom === tZoom && panX === tPanX && panY === tPanY;
+    const settled = yaw === tYaw && pitch === tPitch && zoom === tZoom && panX === tPanX && panY === tPanY && roomMade;
     if (idleMotion || !settled || now - t0 < APPEAR_MS) raf = requestAnimationFrame(frame);
   }
   if (document.fonts && document.fonts.load) document.fonts.load(`600 13px ${LABEL_FONT}`).then(wake, wake);
