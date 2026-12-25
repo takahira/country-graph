@@ -12,7 +12,7 @@ The graph is defined **backwards from the present**: it starts from the 197 stat
 that exist today and walks up the succession chains, so everything in it is an
 ancestor of somewhere that still exists. The **Back** slider caps how many
 generations of succession to show — 0 is the present day alone, 2 gets you the
-1,454 polities within two successions of it, and the full range reaches 21.
+1,501 polities within two successions of it, and the full range reaches 18.
 
 Unlike a language, a polity occupies a **span** of time rather than an instant, so
 `?shape=ribbon` redraws every node as a ribbon running from its founding year to
@@ -20,14 +20,14 @@ its dissolution — see [Layout](#layout).
 
 **Live:** <https://taka-hira.dev/country-graph/>
 
-![Time helix of country succession — 3,637 polities as glowing coloured spheres spiralling up a dark 3D chart, with year labels from 3000 BC to the present down the left edge](assets/screenshot.png)
+![Time helix of country succession — 3,707 polities as glowing coloured spheres spiralling up a dark 3D chart, with year labels from 3000 BC to the present down the left edge](assets/screenshot.png)
 
 ## About
 
-- **3,637 polities, 7,193 succession edges**, spanning 3400 BC to the present.
-- 197 of them exist today; the rest are their ancestors, up to 21 generations back.
-  The largest hubs are the Ottoman Empire, the Kingdom of Prussia, the Russian
-  Empire, the Mughal Empire and the Qing dynasty.
+- **3,707 polities, 7,406 succession edges**, spanning 3400 BC to the present.
+- 197 of them exist today; the rest are their ancestors, up to 18 generations back.
+  The largest hubs are the Ottoman Empire, the Russian Empire, the Kingdom of
+  Prussia, the Mughal Empire and the Qing dynasty.
 - Dependency-free and fully self-contained: vanilla JavaScript + Canvas 2D. No
   build step, no libraries, no external requests — fonts are bundled, so it also
   works offline.
@@ -51,7 +51,7 @@ its dissolution — see [Layout](#layout).
 ## Layout
 
 Height is the year. The vertical axis is deliberately **non-linear**: in linear
-time, half the axis would go to the years before 500 BC (4% of the polities) and
+time, half the axis would go to the years before 500 BC (5% of the polities) and
 2% of it to 1900–2026 (22% of them). A monotonic exponent bends the axis toward
 the crowded modern end, cutting the density spread between the emptiest and
 busiest era from roughly 110× to 9×. Ordering and the year grid stay honest —
@@ -94,23 +94,26 @@ vertical rods grouped into regional bands
   Asia, and it keeps three Carpathian micro-republics of 1918 (15–22 editions
   each) while dropping South Africa 1961–1984 (0 editions). Ancestry of a
   present-day state is a property of the data, not of who wrote about it.
-- 689 polities are dropped for having no path to the present. Most are genuinely
+- 675 polities are dropped for having no path to the present. Most are genuinely
   disconnected, but some are casualties of a broken chain: Ancient Egypt's
   successor is `Roman Egypt`, which carries no `{{Infobox country}}`, so nothing
   links it to modern Egypt. Relaying through such non-country articles was
   measured (against the 671 dropped at the time) and recovered only 108 of them,
   so it is not done.
-- **Years:** 90% of nodes take both dates from the infobox. The rest fall back to
+- **Years:** 91% of nodes take both dates from the infobox. The rest fall back to
   Wikidata (P571/P576), to "still extant", or to an adjacent polity's date; the
-  detail card states which. Every extracted year was machine-checked against its
-  source field — 7,850 of 7,850 derivable, 0 invented. Cross-checked against
-  Wikidata independently: 84.2% exact/near agreement on start years and 86.6% on
-  end years, the remainder being genuine Wikipedia↔Wikidata disagreements about
-  the history rather than parsing errors.
-- **Edges:** 6,746 from Wikipedia infoboxes plus 447 that only Wikidata carries.
-  The infobox is by far the richer source (6,050 edges Wikidata lacks), but it is
+  detail card states which. Where Wikidata lists several founding years for a
+  present-day state, the one on which a predecessor ended wins. Every extracted
+  year was machine-checked against its source field — 7,996 of 7,996 derivable,
+  0 invented. Cross-checked against Wikidata independently: 84.0% exact/near
+  agreement on start years and 86.8% on end years, the remainder being genuine
+  Wikipedia↔Wikidata disagreements about the history rather than parsing errors.
+- **Edges:** 6,949 from Wikipedia infoboxes plus 457 the infoboxes lack: 451 that
+  only Wikidata carries, and 6 restored by hand after an edit removed them from the
+  articles (without them, 73 states from Bavaria to Ulm would vanish).
+  The infobox is by far the richer source (6,220 edges Wikidata lacks), but it is
   thin on modern break-ups — the Soviet Union's infobox names two successors where
-  Wikidata's P1366 names all fifteen republics. Wikidata-only edges are flagged in
+  Wikidata's P1366 names all fifteen republics. The 457 are flagged in
   `data.js`.
 - **Regions** come from coordinates (Wikidata P625, the article, or the capital
   city), falling back to continent, modern country, and finally propagation along
@@ -121,10 +124,10 @@ vertical rods grouped into regional bands
   the best achievable 10-slot palette scores CVD ΔE 6.7 / normal-vision 12.4
   against floors of 8 / 15, and even 8 slots miss. Seven clears both (8.9 / 16.2).
 - Succession is Wikipedia's and Wikidata's self-reported data, rendered as-is.
-  44 records give an end before their start and are drawn as points; 6 more had a
+  24 records give an end before their start and are drawn as points; 7 more had a
   missing BC marker (Old Chosŏn reads "2333" with no era beside "108 BCE") and
   were repaired.
-- 94 polities carry no usable date from any source and are not shown.
+- 96 polities carry no usable date from any source and are not shown.
 - Eighteen present-day countries — Germany, Greece, Portugal, Switzerland,
   Australia among them — appear only because Wikidata records their predecessors.
   Their succession chains end at a `History of …` article on Wikipedia, so the

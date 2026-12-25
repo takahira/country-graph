@@ -93,7 +93,7 @@ const EXPECTED = [
   ['Austria-Hungary', { a: 1867, b: 1918 }],
   ['Soviet Union', { a: 1922, b: 1991 }],
   ['Czechoslovakia', { a: 1918, b: 1993 }],
-  ['Ottoman Empire', { a: 1299, b: 1922 }],
+  ['Ottoman Empire', { a: 1299, b: 1923 }],
 ];
 for (const [article, want] of EXPECTED) {
   const node = byArticle.get(article);

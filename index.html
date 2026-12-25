@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>Country Succession Graph</title>
-<meta name="description" content="Interactive 3D time-helix visualization of 3,637 states, empires and kingdoms connected by 7,193 succession links across 5,400 years, built from English Wikipedia data.">
+<meta name="description" content="Interactive 3D time-helix visualization of 3,707 states, empires and kingdoms connected by 7,406 succession links across 5,400 years, built from English Wikipedia data.">
 <meta name="theme-color" content="#070b14">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Country Succession Graph">
-<meta property="og:description" content="3,637 polities spiral up a rotating time helix, each drawn by default as a sphere at its founding — click any one to trace what it came from and what it became across 7,193 succession links.">
+<meta property="og:description" content="3,707 polities spiral up a rotating time helix, each drawn by default as a sphere at its founding — click any one to trace what it came from and what it became across 7,406 succession links.">
 <meta property="og:url" content="https://taka-hira.dev/country-graph/">
 <meta property="og:image" content="https://taka-hira.dev/country-graph/assets/screenshot.png">
 <meta property="og:image:width" content="1200">
@@ -615,7 +615,7 @@
 
   // ---- Camera state ----
   const FOV = 1650;
-  // pl-graph opened slightly zoomed in on 349 nodes; at 3,637 the same framing
+  // pl-graph opened slightly zoomed in on 349 nodes; at 3,707 the same framing
   // lands inside the crowd with no sense of the whole. Open on the full shape.
   const HOME_ZOOM = 0.62;
   const ZOOM_MIN = 0.6, ZOOM_MAX = 3.5;
@@ -890,7 +890,7 @@
     // labels (hubs, selected lineage, hover — greedy non-overlap placement)
     ctx.textAlign = 'center';
     ctx.letterSpacing = '0.3px';
-    // At 3,637 nodes a label for every visible one is unreadable and slow, so
+    // At 3,707 nodes a label for every visible one is unreadable and slow, so
     // the candidate list is capped: the hubs win, and the cap only rises as the
     // view zooms in and the field thins out.
     const LABEL_CAP = Math.round(28 + Math.min(70, zoom * 22));
@@ -1230,7 +1230,7 @@
   // Search could only reach a polity the visitor already knew to type: an
   // empty query listed nothing, so there was no way to DISCOVER what is in the
   // graph without a pointer. A screen reader additionally got one generic canvas
-  // label in place of 3,637 polities. This list is the same data as real DOM.
+  // label in place of 3,707 polities. This list is the same data as real DOM.
   const allWrap = document.getElementById('all-langs-list');
   const allToggle = document.getElementById('all-langs-toggle');
   document.getElementById('all-langs-count').textContent = '(' + G.nodes.length + ')';
@@ -1391,7 +1391,7 @@
   const depthRange = document.getElementById('depth-range');
   const depthCount = document.getElementById('depth-count');
   // Cumulative counts, so the readout can say how much is on screen without
-  // recounting 3,637 nodes on every drag of the slider.
+  // recounting 3,707 nodes on every drag of the slider.
   const cumulativeByGen = (() => {
     const per = new Array(MAX_GEN + 1).fill(0);
     for (const n of G.nodes) per[n.d || 0]++;

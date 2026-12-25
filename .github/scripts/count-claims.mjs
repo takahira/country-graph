@@ -18,7 +18,7 @@ const CLAIMS = [
   { file: 'README.md', kind: 'present', re: /^- (\d[\d,]*) of them exist today/m },
   { file: 'README.md', kind: 'generations', re: /up to (\d+) generations back/ },
   { file: 'README.md', kind: 'infoboxEdges', re: /(\d[\d,]*) from Wikipedia infoboxes/ },
-  { file: 'README.md', kind: 'wikidataEdges', re: /plus (\d[\d,]*) that only Wikidata carries/ },
+  { file: 'README.md', kind: 'wikidataEdges', re: /plus (\d[\d,]*) the infoboxes lack/ },
   { file: 'index.html', kind: 'nodes', re: /<meta name="description" content="[^"]*? (\d[\d,]*) states/ },
   { file: 'index.html', kind: 'edges', re: /<meta name="description" content="[^"]*? (\d[\d,]*) succession links/ },
   { file: 'index.html', kind: 'nodes', re: /<meta property="og:description" content="(\d[\d,]*) polities/ },
