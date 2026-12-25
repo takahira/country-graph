@@ -3,10 +3,10 @@
 An interactive 3D visualization of how states, empires and kingdoms succeeded one
 another, built from English Wikipedia's *predecessor / successor* infobox fields.
 Polities spiral up a **time helix** (height = year of founding), colored by region
-and sized by number of successions. Lines run from a state to its successors, so a
-break-up fans outward and a unification converges. Click any polity to see
-what it came from and what it became in a card beside the helix; from there, *Show
-lineage* lays out up to three generations each way.
+or, with one switch, by religion, and sized by number of successions. Lines run from
+a state to its successors, so a break-up fans outward and a unification converges.
+Click any polity to see what it came from and what it became in a card beside the
+helix; from there, *Show lineage* lays out up to three generations each way.
 
 The graph is defined **backwards from the present**: it starts from the 197 states
 that exist today and walks up the succession chains, so everything in it is an
@@ -42,11 +42,12 @@ its dissolution — see [Layout](#layout).
   space returns to the view as you left it)
 - *Show lineage* in the card — choose 1–3 generations, point at a polity to trace its route,
   click to move to it (Esc or *Back to graph* returns to the helix and the card)
+- *Region* / *Religion* (in front of the legend chips) — what the color shows
 - *Settings* (above the legend) — newest on top · rotate · scroll through time · center on
   click · how many generations of succession to show, counting back from today
 - *How to use* — this list, in the page
 - Search (top right) — jump to a country (arrow keys + Enter work too)
-- Legend chips — filter by region
+- Legend chips — show the countries of one color
 
 ## Layout
 
@@ -121,9 +122,18 @@ vertical rods grouped into regional bands
   99.8% of nodes are placed, 14 of them by hand from their articles. The regions
   read off coordinates agree with Wikidata's continent property on 99.8% of the
   891 checkable nodes.
-- Seven regions, not ten, because ten categorical colors cannot be told apart:
-  the best achievable 10-slot palette scores CVD ΔE 6.7 / normal-vision 12.4
-  against floors of 8 / 15, and even 8 slots miss. Seven clears both (8.9 / 16.2).
+- Regions are kept to seven so that their colors stay easy to tell apart: the closest
+  two measure ΔE 8.9 with a color vision deficiency and 16.2 without, above floors of
+  8 and 15.
+- **Religions** come from the infobox: at most three per polity, official ones first, then
+  the majority. Named minorities and shares under 10% are left out. Where the infobox has
+  no religion, it comes from a sentence or a category of the article, from other language
+  editions of Wikipedia, from Wikidata, or from the name itself (a sultanate, a
+  prince-bishopric). That gives 3,192 polities at least one religion. The rest stay gray:
+  nothing is inferred from a region, a neighbour or a ruler.
+- Religions with few polities (Judaism, Jainism, Zoroastrianism, Sikhism and others) share
+  one color; the detail card names them. The eight religion colors clear the same floors
+  (10.9 and 20.4). A ribbon takes the color of the first religion.
 - Succession is Wikipedia's and Wikidata's self-reported data, rendered as-is.
   19 records give an end before their start and are drawn as points; 7 more had a
   missing BC marker (Old Chosŏn reads "2333" with no era beside "108 BCE") and
@@ -142,8 +152,9 @@ vertical rods grouped into regional bands
   **[pl-graph](https://github.com/takahira/pl-graph)** — a dependency-free,
   rotating Canvas 2D time helix — which in turn was inspired by Marble's
   learning-topic graph ([withmarbleapp/os-taxonomy](https://github.com/withmarbleapp/os-taxonomy)).
-- Country data (`data.js`) adapted from the **English Wikipedia** and **Wikidata** (CC0) and
-  licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT — see
+- Country data (`data.js`) adapted from **Wikipedia** (mostly the English edition) and
+  **Wikidata** (CC0) and licensed
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not MIT — see
   [LICENSE-DATA.md](LICENSE-DATA.md).
 - Fonts **Orbitron** and **Space Grotesk** (SIL Open Font License — full license
   texts in [fonts/](fonts/)), bundled as woff2.

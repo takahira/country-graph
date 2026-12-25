@@ -26,6 +26,18 @@ if (!G.nodes.every((n) => Number.isFinite(n.a))) fail('node missing a start year
 if (!G.nodes.every((n) => Number.isFinite(n.b) && n.b >= n.a)) fail('span ends before it starts');
 if (!G.nodes.every((n) => Number.isInteger(n.g) && (n.g === -1 || (n.g >= 0 && n.g < G.buckets.length)))) fail('region index out of range');
 
+// The second way to color: `k` lists one to three groups of `kinds`, `kn` names the religions
+// behind "Other religions". Both are absent where no source states a religion.
+if (!Array.isArray(G.kinds) || G.kinds.length !== 8) fail('kinds is not the list of eight religion groups');
+const validGroups = ({ k }) => k === undefined || (Array.isArray(k) && k.length >= 1 && k.length <= 3
+  && new Set(k).size === k.length && k.every((g) => G.kinds[g] !== undefined));
+const badGroups = G.nodes.filter((n) => !validGroups(n));
+if (badGroups.length) fail('bad religion groups: ' + badGroups.slice(0, 5).map((n) => n.w).join(', '));
+const rare = G.kinds.indexOf('Other religions');
+const unnamed = G.nodes.filter((n) => Boolean(n.k?.includes(rare)) !== Boolean(n.kn));
+if (unnamed.length) fail('"Other religions" and its name disagree: ' + unnamed.slice(0, 5).map((n) => n.w).join(', '));
+if (G.nodes.filter((n) => n.k).length < 3000) fail('too few polities have a religion');
+
 // Every polity is an ancestor of a state that exists today, and `d` is how many
 // successions separate the two. The depth slider reads it, so it has to be
 // present, non-negative, and consistent: above generation 0 there must be a
@@ -117,6 +129,19 @@ const EXPECTED_REGION = [
 for (const [article, want] of EXPECTED_REGION) {
   const got = G.buckets[byArticle.get(article)?.g];
   if (got !== want) fail(`${article}: region is ${got}, expected ${want}`);
+}
+
+// A heading ("Various official religions") and the examples in "1% others (incl. ...)" were
+// once read as leading religions.
+const EXPECTED_RELIGION = [
+  ['Holy Roman Empire', 'Christianity'],
+  ['Tunisia', 'Islam'],
+  ['Bengal Presidency', 'Islam, Hinduism, Christianity'],
+  ['Soviet Union', 'Secular'],
+];
+for (const [article, want] of EXPECTED_RELIGION) {
+  const got = byArticle.get(article)?.k?.map((g) => G.kinds[g]).join(', ');
+  if (got !== want) fail(`${article}: religion is ${got}, expected ${want}`);
 }
 
 // The canonical dissolutions: if the succession pipeline regresses, these thin out.

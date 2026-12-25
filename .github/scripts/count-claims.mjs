@@ -33,6 +33,7 @@ export function figuresOf(G) {
     bothDatesFromInfobox: share((n) => n.p === undefined),
     before500BC: share((n) => n.a < -500),
     since1900: share((n) => n.a >= 1900),
+    withReligion: G.nodes.filter((n) => n.k !== undefined).length,
   };
 }
 
@@ -71,6 +72,7 @@ const CLAIMS = [
   readme('placedByHand', /are placed, (\d+) of them by hand/),
   readme('regionAgreement', /continent property on ([\d.]+)% of the/, tenth),
   readme('regionComparable', /% of the\s+(\d[\d,]*) checkable nodes/),
+  readme('withReligion', /That gives (\d[\d,]*) polities at least one religion/),
   readme('endBeforeStart', /(\d+) records give an end before their start/),
   readme('missingBC', /drawn as points; (\d+) more had a/),
   readme('noYear', /^- (\d+) polities carry no usable date/m),

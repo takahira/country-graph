@@ -224,6 +224,15 @@
   }
   #tooltip span { color: var(--text-dim); margin-left: 6px; }
 
+  #look { display: flex; flex: none; flex-basis: 100%; }
+  #look span, #look button { height: 34px; padding: 0 12px; display: flex; align-items: center; font: inherit; font-size: 0.86rem; color: var(--text-dim); background: rgba(13, 19, 33, 0.97); border: 1.5px solid rgba(125, 145, 190, 0.45); }
+  #look span { border-right: 0; border-radius: 9px 0 0 9px; }
+  #look button { margin-left: -1.5px; font-weight: 600; cursor: pointer; }
+  #look button:last-child { border-radius: 0 9px 9px 0; }
+  #look button:hover { color: #eaf7ff; }
+  #look button:focus-visible { outline: 2px solid rgba(84, 216, 255, 0.85); outline-offset: 3px; z-index: 2; }
+  #look button[aria-pressed="true"] { position: relative; z-index: 1; color: #eaf7ff; border-color: rgba(84, 216, 255, 0.75); background: #14354a; }
+
   /* Help modal */
   #help-overlay {
     position: fixed; inset: 0; z-index: 20;
@@ -263,6 +272,10 @@
   @media (max-width: 640px) {
     header { padding: 14px 165px 30px 14px; }   /* keep space for the search box on the right */
     header h1 { font-size: 0.74rem; letter-spacing: 0.05em; line-height: 1.35; }
+    #look { flex-basis: auto; }
+    #look span { display: none; }
+    #look button { height: 38px; white-space: nowrap; }
+    #look span + button { margin-left: 0; border-radius: 9px 0 0 9px; }
     #intro { margin-right: -151px; font-size: 0.82rem; }   /* below the search box, so it can use the full width */
     #intro-spot { font-size: 0.92rem; }
     #search-wrap { top: 12px; right: 12px; width: 145px; }
@@ -276,7 +289,13 @@
     #legend::-webkit-scrollbar { display: none; }
     .chip { flex: none; min-height: 38px; padding: 0 12px; font-size: 0.86rem; white-space: nowrap; }
   }
+  @media (max-width: 340px) { #search-wrap { width: 136px; } }   /* clear of "Back to graph" */
   @media (max-height: 520px) {
+    /* a phone on its side: the color key becomes one swipeable row here too */
+    #look { flex-basis: auto; }
+    #legend { flex-wrap: nowrap; padding: 3px; margin: 0 -3px -3px; overflow-x: auto; scrollbar-width: none; }
+    #legend::-webkit-scrollbar { display: none; }
+    .chip, #look button { flex: none; white-space: nowrap; }
     #settings:not([hidden]) ~ #legend { display: none; }   /* a phone on its side has no room for both */
   }
 
@@ -367,7 +386,13 @@
       </div>
     </div>
   </div>
-  <div id="legend" role="group" aria-label="Region legend"></div>
+  <div id="legend" role="group" aria-label="Color key">
+    <div id="look" role="group" aria-label="What the color shows">
+      <span aria-hidden="true">Color</span>
+      <button id="look-first" type="button" aria-pressed="true">Region</button>
+      <button id="look-second" type="button" aria-pressed="false">Religion</button>
+    </div>
+  </div>
 </div>
 
 <section id="lineage" aria-labelledby="lineage-title" hidden>
@@ -407,14 +432,15 @@
       <li><span class="k">Mouse wheel / pinch</span><span class="d">Zoom</span></li>
       <li><span class="k">Click a node</span><span class="d">Show its details on the right: predecessors and successors. <em>Show lineage</em> there opens up to 3 generations</span></li>
       <li><span class="k">Search (top right)</span><span class="d">Jump to a country</span></li>
-      <li><span class="k">Legend chips (bottom)</span><span class="d">Filter by region (⌘/Shift to toggle individually)</span></li>
+      <li><span class="k">Region / Religion</span><span class="d">What the color shows</span></li>
+      <li><span class="k">Legend chips (bottom)</span><span class="d">Show the countries of one color (⌘/Shift to toggle individually)</span></li>
       <li><span class="k">Settings</span><span class="d">Newest on top · rotate · scroll through time · center on click · how many generations of succession to show, counting back from the present</span></li>
       <li><span class="k">Esc</span><span class="d">Back to the graph from the lineage, then clear the selection (the previous view comes back)</span></li>
       <li><span class="k">Tab to the graph, then ← → ↑ ↓</span><span class="d">Rotate &amp; tilt without a mouse (Shift + arrows to pan)</span></li>
       <li><span class="k">+ / − / Home</span><span class="d">Zoom in · zoom out · reset the view</span></li>
       <li><span class="k">&ldquo;All polities&rdquo; (bottom)</span><span class="d">Every polity as a keyboard-reachable list, oldest first</span></li>
     </ul>
-    <p id="help-foot">Height = year of founding · size = number of successions · color = region · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view drifts down the timeline and lights up one influential polity at a time.<br>Data: adapted from the <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">English Wikipedia</a> (extracted, normalized and classified) and <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> (CC0), licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
+    <p id="help-foot">Height = year of founding · size = number of successions · color = region or religion (split when there are several) · lines run from a state to its successors. Every polity here is an ancestor of a country that exists today. When left idle, the view drifts down the timeline and lights up one influential polity at a time.<br>Data: adapted from the <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">English Wikipedia</a> (extracted, normalized and classified) and <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> (CC0), licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
   </div>
 </div>
 
@@ -453,37 +479,54 @@
   }
   const labelOf = (i) => G.nodes[i].t;
 
-  // ---- Region colors ----
-  // Seven hues, not ten: the largest categorical set that clears the all-pairs
-  // separation floors on this surface (#070b14). Measured with the dataviz
-  // validator — worst pair CVD dE 8.9 (floor 8) and normal-vision 16.2 (floor
-  // 15). Ten slots top out at 6.7 / 12.4, which is why the regions fold to seven.
-  const COLORS = ['#6649be', '#3fad1e', '#b12c01', '#00a1cb', '#ea5098', '#117555', '#9e71fd'];
-  const GRAY = '#8a93a6';
-  const colorOf = (g) => (g >= 0 ? COLORS[g] : GRAY);
-
-  // ---- Glow sphere sprites (pre-rendered per color) ----
-  const mix = (srcHex, other, t) => {
-    const a = parseInt(srcHex.slice(1), 16), b = parseInt(other.slice(1), 16);
-    const ch = (sh) => Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * t);
-    return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+  // ---- Colors ----
+  // Every pair of regions clears the separation floors on this surface (#070b14).
+  // Measured with the dataviz validator — worst pair CVD dE 8.9 (floor 8) and
+  // normal-vision 16.2 (floor 15). The religions, measured with the gray as well,
+  // reach 10.9 / 20.4.
+  // Two ways to color the same spheres, switchable on the spot
+  const LOOKS = {
+    first: { names: G.buckets, none: 'Unknown', of: G.nodes.map((n) => [n.g]), colors: ['#6649be', '#3fad1e', '#b12c01', '#00a1cb', '#ea5098', '#117555', '#9e71fd'] },
+    second: { names: G.kinds, none: 'Not stated', of: G.nodes.map((n) => n.k ?? [-1]), colors: ['#1a71ff', '#2dda8e', '#f26a1c', '#feeb31', '#a91e36', '#ae40bf', '#fb9ae8', '#edf0fe'] },
   };
+  const LOOK_KEY = 'country-graph-look';
+  let look = 'first';
+  try { if (localStorage.getItem(LOOK_KEY) === 'religion') look = 'second'; } catch {}   // private windows may refuse; the switch still works
+  const bucketsOf = (i) => LOOKS[look].of[i];
+  const bucketName = (g) => (g >= 0 ? LOOKS[look].names[g] : LOOKS[look].none);
+  const usedBuckets = () => [...LOOKS[look].names.keys(), -1].filter((g) => LOOKS[look].of.some((list) => list.includes(g)));   // an empty one would isolate into a blank screen
+  let allBuckets = usedBuckets();
+  const GRAY = '#8a93a6';
+  const colorOf = (g) => (g >= 0 ? LOOKS[look].colors[g] : GRAY);
+
+  // ---- Glow sphere sprites (pre-rendered per color combination) ----
   const SPRITES = new Map();
-  function sprite(color) {
-    let c = SPRITES.get(color);
+  function sprite(buckets) {
+    const key = buckets.join();
+    let c = SPRITES.get(key);
     if (c) return c;
-    const S = 64;
+    const S = 64, colors = buckets.map(colorOf);
     c = document.createElement('canvas');
     c.width = c.height = S;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(S * 0.38, S * 0.32, S * 0.05, S * 0.5, S * 0.5, S * 0.52);
-    grad.addColorStop(0, mix(color, '#ffffff', 0.85));
-    grad.addColorStop(0.3, mix(color, '#ffffff', 0.25));
-    grad.addColorStop(0.75, color);
-    grad.addColorStop(1, mix(color, '#000000', 0.5));
-    g.fillStyle = grad;
+    // One equal wedge per color, clockwise from the top; a single one fills the disc
+    colors.forEach((color, k) => {
+      const from = -Math.PI / 2 + (k / colors.length) * TAU;
+      g.fillStyle = color;
+      g.beginPath();
+      if (colors.length > 1) g.moveTo(S / 2, S / 2);
+      g.arc(S / 2, S / 2, S / 2, from, from + TAU / colors.length);
+      g.fill();
+    });
+    const shade = g.createRadialGradient(S * 0.38, S * 0.32, S * 0.05, S * 0.5, S * 0.5, S * 0.52);
+    shade.addColorStop(0, 'rgba(255,255,255,0.85)');
+    shade.addColorStop(0.3, 'rgba(255,255,255,0.25)');
+    shade.addColorStop(0.75, 'rgba(255,255,255,0)');
+    shade.addColorStop(0.751, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.fillStyle = shade;
     g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, TAU); g.fill();
-    SPRITES.set(color, c);
+    SPRITES.set(key, c);
     return c;
   }
 
@@ -631,7 +674,7 @@
   let savedCam = null;  // camera before selection (restored on deselect)
   let sel = -1, hover = -1;
   let ancSet = null, descSet = null, dirSet = null;
-  const activeBuckets = new Set([-1, 0, 1, 2, 3, 4, 5, 6]);
+  const activeBuckets = new Set(allBuckets);
 
   const S = new Float32Array(total * 3);   // projected sx, sy, persp — one entry per ribbon point
   const order = Array.from({ length: N }, (_, i) => i);
@@ -676,7 +719,7 @@
   // Wikipedias took an interest rather than historical weight.
   const MAX_GEN = G.nodes.reduce((m, n) => Math.max(m, n.d || 0), 0);
   let genLimit = MAX_GEN;
-  const visible = (i) => activeBuckets.has(G.nodes[i].g) && (G.nodes[i].d || 0) <= genLimit;
+  const visible = (i) => bucketsOf(i).some((g) => activeBuckets.has(g)) && (G.nodes[i].d || 0) <= genLimit;
 
   // ---- Appear animation (oldest nodes light up first) ----
   const t0 = performance.now();
@@ -851,7 +894,7 @@
       if (r < (SHAPE === 'sphere' ? 0.4 : 0.35)) continue;
       if (SHAPE === 'sphere') {
         const x = S[base], y = S[base + 1], dr = r * 1.35;
-        ctx.drawImage(sprite(colorOf(G.nodes[i].g)), x - dr, y - dr, dr * 2, dr * 2);
+        ctx.drawImage(sprite(bucketsOf(i)), x - dr, y - dr, dr * 2, dr * 2);
         if (inL && i !== sel) {
           ctx.strokeStyle = ancSet.has(i) ? '#ffb454' : '#54d8ff';
           ctx.lineWidth = 2.4;
@@ -871,7 +914,7 @@
         ctx.lineWidth = r * 2 + 5;
         strokeRibbon(base, c);
       }
-      ctx.strokeStyle = colorOf(G.nodes[i].g);
+      ctx.strokeStyle = colorOf(bucketsOf(i)[0]);
       ctx.lineWidth = r * 2;
       strokeRibbon(base, c);
       // A brighter cap marks the founding end, so direction is readable at rest.
@@ -1086,10 +1129,12 @@
     const text = (value, className = '') => {
       const span = document.createElement('span'); span.className = className; span.textContent = value; return span;
     };
-    const region = document.createElement('span');
-    const mark = document.createElement('i'); mark.style.background = colorOf(n.g);
-    region.append(mark, n.g >= 0 ? G.buckets[n.g] : 'Unknown region');
-    return [text(spanLabel(n)), region, ...(n.v ? [text(n.v, 'designer')] : []),
+    const kinds = bucketsOf(i).map((g) => {
+      const span = document.createElement('span'), mark = document.createElement('i'); mark.style.background = colorOf(g);
+      span.append(mark, look === 'first' ? (g >= 0 ? bucketName(g) : 'Unknown region') : g < 0 ? 'Religion not stated' : (bucketName(g) === 'Other religions' && n.kn) || bucketName(g));
+      return span;
+    });
+    return [text(spanLabel(n)), ...kinds, ...(n.v ? [text(n.v, 'designer')] : []),
       ...(n.p !== 'ii' ? [text(provenanceNote(n.p), 'provenance')] : [])];
   }
   const wikiUrl = (i) => WIKI + encodeURIComponent(G.nodes[i].w.replace(/ /g, '_'));
@@ -1119,9 +1164,13 @@
   const lineageMeta = document.getElementById('lineage-meta');
   const behindLineage = document.querySelectorAll('main, header, #dock, #all-langs');
   let lineageOpen = false;   // false: the selection is shown in the helix, with the card beside it
+  const dotOf = (i) => {
+    const colors = bucketsOf(i).map(colorOf), step = 100 / colors.length;
+    return `conic-gradient(${colors.map((c, k) => `${c} ${k * step}% ${(k + 1) * step}%`).join(', ')})`;
+  };
   const lineage = createLineageView({
     root: document.getElementById('lineage-scroll'), inc, out,
-    label: (i) => G.nodes[i].t, year: (i) => G.nodes[i].a, weight: (i) => G.nodes[i].c, dot: (i) => colorOf(G.nodes[i].g),
+    label: (i) => G.nodes[i].t, year: (i) => G.nodes[i].a, weight: (i) => G.nodes[i].c, dot: dotOf,
     yearText: (i) => (G.nodes[i].a == null ? 'No date' : yearText(G.nodes[i].a)),
     upLabel: 'Preceded by', downLabel: 'Succeeded by', onPick: (i) => select(i),
   });
@@ -1138,6 +1187,12 @@
   }
   setDepth(matchMedia('(max-width: 640px)').matches ? 1 : 2);
 
+  function headLineage() {
+    lineageTitle.textContent = G.nodes[sel].t;
+    const wiki = document.createElement('a');
+    wiki.href = wikiUrl(sel); wiki.target = '_blank'; wiki.rel = 'noopener noreferrer'; wiki.textContent = 'Wikipedia';
+    lineageMeta.replaceChildren(...describe(sel), wiki);
+  }
   function showSelection() {
     const flat = sel !== -1 && lineageOpen, wasFlat = !lineageEl.hidden;
     lineageEl.hidden = !flat;
@@ -1149,10 +1204,7 @@
     if (sel !== -1) dismissHint();
     if (flat) {
       tooltip.style.display = 'none';
-      lineageTitle.textContent = G.nodes[sel].t;
-      const wiki = document.createElement('a');
-      wiki.href = wikiUrl(sel); wiki.target = '_blank'; wiki.rel = 'noopener noreferrer'; wiki.textContent = 'Wikipedia';
-      lineageMeta.replaceChildren(...describe(sel), wiki);
+      headLineage();
       lineage.show(sel);
       lineageTitle.focus({ preventScroll: true });
     } else if (wasFlat) {
@@ -1179,7 +1231,7 @@
     if (sel === -1 && focusOn) savedCam = { yaw, pitch, zoom, panX, panY, driftY };
     // A filtered-out node must become visible when selected — from search, from
     // the card's own lineage rows, or from the full list.
-    if (!activeBuckets.has(G.nodes[i].g)) { activeBuckets.add(G.nodes[i].g); syncChips(); }
+    if (!bucketsOf(i).some((g) => activeBuckets.has(g))) { activeBuckets.add(bucketsOf(i)[0]); syncChips(); }
     if ((G.nodes[i].d || 0) > genLimit) {
       genLimit = G.nodes[i].d;
       depthRange.value = String(genLimit);
@@ -1471,34 +1523,35 @@
 
   // ---- Legend filter ----
   const legend = document.getElementById('legend');
-  const bucketCount = new Map();
-  for (const n of G.nodes) bucketCount.set(n.g, (bucketCount.get(n.g) || 0) + 1);
-  const chipDefs = G.buckets.map((name, g) => [g, name]).concat([[-1, 'Unknown']])
-    .filter(([g]) => (bucketCount.get(g) || 0) > 0);   // an empty bucket would isolate into a blank screen
-  const allBuckets = chipDefs.map(([g]) => g);
   const chips = new Map();
   const syncChips = () => { for (const [g, chip] of chips) chip.setAttribute('aria-pressed', String(activeBuckets.has(g))); };
-  for (const [g, name] of chipDefs) {
-    const chip = document.createElement('button');
-    chip.className = 'chip'; chip.setAttribute('aria-pressed', 'true');
-    chip.title = 'Click to isolate / Shift·⌘-click to toggle individually';
-    const dot = document.createElement('i'); dot.style.background = colorOf(g);
-    chip.appendChild(dot); chip.appendChild(document.createTextNode(name));
-    chip.addEventListener('click', (e) => {
-      if (e.shiftKey || e.metaKey || e.ctrlKey) {
-        if (activeBuckets.has(g)) { if (activeBuckets.size > 1) activeBuckets.delete(g); } else activeBuckets.add(g);
-      } else {
-        const soloed = activeBuckets.size === 1 && activeBuckets.has(g);
-        activeBuckets.clear();
-        if (soloed) for (const b of allBuckets) activeBuckets.add(b); else activeBuckets.add(g);
-      }
-      // Keep the detail card and the graph in sync when its selected node is
-      // removed by a region filter, just as the generation filter does above.
-      if (sel !== -1 && !activeBuckets.has(G.nodes[sel].g)) deselect();
-      syncChips();
-    });
-    chips.set(g, chip); legend.appendChild(chip);
+  function buildChips() {
+    for (const chip of chips.values()) chip.remove();
+    chips.clear();
+    for (const g of allBuckets) {
+      const chip = document.createElement('button');
+      chip.className = 'chip'; chip.setAttribute('aria-pressed', 'true');
+      chip.title = 'Click to isolate / Shift·⌘-click to toggle individually';
+      const dot = document.createElement('i'); dot.style.background = colorOf(g);
+      chip.appendChild(dot); chip.appendChild(document.createTextNode(bucketName(g)));
+      chip.addEventListener('click', (e) => {
+        if (e.shiftKey || e.metaKey || e.ctrlKey) {
+          if (activeBuckets.has(g)) { if (activeBuckets.size > 1) activeBuckets.delete(g); } else activeBuckets.add(g);
+        } else {
+          const soloed = activeBuckets.size === 1 && activeBuckets.has(g);
+          activeBuckets.clear();
+          if (soloed) for (const b of allBuckets) activeBuckets.add(b); else activeBuckets.add(g);
+        }
+        // Keep the detail card and the graph in sync when its selected node is
+        // removed by a region filter, just as the generation filter does above.
+        if (sel !== -1 && !bucketsOf(sel).some((b) => activeBuckets.has(b))) deselect();
+        syncChips();
+      });
+      chips.set(g, chip); legend.appendChild(chip);
+    }
+    syncChips();
   }
+  buildChips();
 
   // ---- Search ----
   const search = document.getElementById('search');
@@ -1596,6 +1649,20 @@
     setSettingsOpen(false);
     btnSettings.focus();
   }, true);
+
+  // ---- Color switch ----
+  const lookButtons = { first: document.getElementById('look-first'), second: document.getElementById('look-second') };
+  const pressLook = () => { for (const [value, button] of Object.entries(lookButtons)) button.setAttribute('aria-pressed', String(value === look)); };
+  function setLook(next) {
+    look = next; pressLook();
+    try { localStorage.setItem(LOOK_KEY, look === 'first' ? 'region' : 'religion'); } catch {}
+    allBuckets = usedBuckets(); activeBuckets.clear(); for (const g of allBuckets) activeBuckets.add(g);
+    SPRITES.clear(); buildChips();
+    if (sel !== -1) { fillCard(sel); if (lineageOpen) { headLineage(); lineage.refresh(); } }
+    wake();
+  }
+  for (const [value, button] of Object.entries(lookButtons)) button.addEventListener('click', () => { if (value !== look) setLook(value); });
+  pressLook();
 
   // ---- URL hash restore ----
   // On load, and again whenever the hash changes in the same tab (a share link pasted into
