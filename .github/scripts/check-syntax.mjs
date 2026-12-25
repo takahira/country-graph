@@ -134,3 +134,5 @@ if (checked === 0) {
 }
 if (failed) process.exit(1);
 console.log(`engine syntax OK (${checked} inline script${checked === 1 ? '' : 's'})`);
+
+process.exit(1); // temporary: notification delivery test, never merged
